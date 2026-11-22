@@ -1,6 +1,42 @@
 # 引言图设计记录 · 2026-11-20
 
-## 当前采用的第三版
+## 当前采用的作者 PPT 导出版 · 2026-11-23
+
+作者图以 B 的近期读数与路网邻域为例，展示同一模型对 A–D 未来一小时的预测。已核对图 b 中 B 接入前与 C 失效前的状态进度，以及图 c 的 ALFTemporal → FiLM → ALFGraph 方向。[LaTeX 原图](../figures/introduce.pdf) · [Markdown 预览](../imgs/introduce.png)
+
+## 第四版设计草稿 · 2026-11-22
+
+按 11 月 21 日设计规范第 4–5 节，图 1 围绕同一已知路网上所有位置的预测组织。a 复用第三版街区示意图，b 用三个对齐轨道展开每个位置的历史，c 汇总输入并示意输出。读者可以从地图上的 B 或 C 找到对应的角色转换、可见读数及状态进度，再沿着 c 的箭头看到同一个模型如何为这些位置产生预测。[设计规范](../imgs/Reference_Image/ALFNet_引言配图调研与Figure1设计规范_2026-11-21.md)
+
+b 采用真实协议的 12 步输入长度，在第 7 步开始接入或失效。样例假定可用区段内没有额外自然缺失。Join 的角色从 UNO 转为 NEW，Fault 从 ON 转为 OFF；事件后六步的状态进度均为 1/12 至 6/12。持续在线位置的进度为 1，全程未观测位置为 0。已用合成节点调用项目数据加载器的 `_lifecycle_state`，逐项核对绘图中 48 个角色、48 个掩码及 48 个进度值。[轨道绘制函数](../_scripts/intro_support_tracks.py)
+
+c 由 Codex 内置图像模型重绘。输入包括路网、历史观测及观测支持，ALFNet 在推理时固定参数，四条未来轨迹对应四个示意位置。新增两张原论文参考图供后续视觉复核。[HD-TTS 原图 1 的本地摘图](../imgs/Reference_Image/HDTTS_ICML2024_Fig1.png) · [ICML 原文](https://proceedings.mlr.press/v235/marisca24a.html) · [SPIN 原图 2 的本地摘图](../imgs/Reference_Image/SPIN_NeurIPS2022_Fig2.png) · [NeurIPS 原文](https://proceedings.neurips.cc/paper_files/paper/2022/hash/cf70320e93c08b39b1b29a348097a376-Abstract-Conference.html)
+
+HD-TTS 图 1 把缺测直接画在对齐的时间片上，SPIN 图 2 则将时间上的稀疏观测和图邻域并置。本图在 b 中固定时间坐标，在 c 中保留节点字母并把各位置的输出曲线放在地图旁。输入处的 Role、Mask、State age 沿用 b 的色带、空实矩形和条高。也参考了 Raindrop 图 1 将观测序列和传感器图并排的布局，以及本地 8.png 的制图层次。[Raindrop 原文，图 1](https://zitniklab.hms.harvard.edu/publications/papers/raindrop-iclr22.pdf)
+
+组版脚本以第三版整图和生成的 c 插画为两个位置参数，第四版的重绘结果输出到 `imgs/figure_design/intro_v4/`。[历史组版脚本](../_scripts/make_intro_figure.py)
+
+<details>
+<summary>c 的两轮内置生图提示词</summary>
+
+第一轮形成三段式布局。
+
+> Create a single professional SCIENTIFIC FIGURE PANEL. A panoramic, short horizontal strip, aspect 3.6:1, approximately 2400x670. Pure white background with small even margins. This image will be the bottom panel of a research paper figure. Do NOT include a panel letter, overall title, figure number, or any caption. Flat, sharp, precise 2D scientific illustration in a sophisticated understated editorial style, close to well-typeset high-end ML figures. No 3D, no stacked translucent plates, no generic commercial infographic, no numbered stages, no decorative shading, no glow, no thick borders. Scientific idea: observation-conditioned forecasting on known roads with no parameter update. One continuous left-to-right flow separated by two restrained navy arrows. Headers aligned in three columns and written in English: "Inputs", "ALFNet", "Network-wide forecasts". Bold charcoal sans serif, moderately large and legible throughout.
+> Left: clear three-row input key with lovingly drawn but compact original glyphs. Row 1 tiny broken observed time series glyph paired with text "Available history". Row 2 tiny abstract road junction glyph paired with text "Known topology". Row 3 small aligned segmented ribbon glyph with four role colors (blue, teal, orange, gray) paired with text "Observation support". No additional text or alphabet soup. This group unboxed, beautiful consistent scale and spacing.
+> Middle: ONE slender rounded rectangular model frame with light warm neutral wash, crisp dark outline; "ALFNet" as its single heading inside. Centered inside, clean planar abstract road graph 5–7 nodes and angular street-like edges, focal teal node with second outline, two fine navy directional arrows converging towards it. Label below the small road graph exactly "Support-conditioned forecasting". Just below the rectangle put a small elegant line-drawn padlock and exact words "Fixed parameters at inference". Do not depict individual architectural modules.
+> Right: especially important, convey predictions at ALL locations not just at the site that has readings. Compose a tight correspondence diagram under "Network-wide forecasts". A small connected four-target road graph in plan view, continuous angular slate road lines, four highlighted node pins A in muted blue, B teal, C burnt orange, D slate gray. Immediately alongside, four horizontally aligned short forecast sparklines, labeled "A", "B", "C", "D", distinct realistic-looking schematic contour per row; same four site-colors. No axis scales, time values, ground truths or performance claims. This is a structural schematic. Use only those labels, avoid spelling errors. Balanced white space, clean hierarchy and scientific economy. The three illustrated groups should fill the width; no large blank upper or lower margin. No literal cars, buildings or landscapes. Emphasize the visual correspondence between the sparse traffic histories, the same road network, and the four output forecasts.
+
+第二轮以第一轮草图和本地参考图为输入，细化道路图、时间序列和标签。
+
+> Redraw the wide scientific methods strip in image 1 with the much finer editorial finish of reference image 2. Reference 2 demonstrates beautiful precise graph strokes, small localized signals on maps, neatly grouped blocks and typographic hierarchy. Do not reproduce its labels or scientific claims. KEEP THE THREE-STAGE MEANING of image 1, but discard the clunky oversized pins, generic line-art icons and oversized arrows. Create an original meticulously designed panoramic 3.5:1 white publication figure. Everything flat two-dimensional. No panel number, panel title, giant labels, glass, cubes, 3D layers or extra text.
+> Use three short section headings with parallel baselines: "Inputs", "ALFNet", "Network-wide forecasts". Use medium-weight elegant sans graphics, warm dark navy text, narrow monoline strokes, hairline arrows, off-white and pale cool neutral fills with teal / blue / coral / slate used for node identities. A unified technical drawing, neat proportions and deliberate blank gutters. The physical sizes and type weight of the diagram ARE the most important improvement.
+> LEFT: a single beautiful miniature accurately cartographic planar urban road map (local streets and arterial curves, very light parchment blocks, a pale river, NO buildings in perspective); four tiny observation nodes and short inset of a broken traffic trace attached to a node. Under the map two short aligned labels "Available history" and "Known road topology". A compact separate three-part labeled strip "Role   Mask   Progress" identified by "Observation support", feeding into the same model.
+> CENTER: only one shallow wide model frame with a refined navy outline and plain "ALFNet" header. Inside the frame place one beautiful miniature planar neighborhood on white, center target in deep teal double ring, sparse dark-navy accented road paths quietly converging on it, adjacent nodes have tiny blue and orange markers. Put short text "Support-conditioned forecasting" beneath it and exact small lock with "Fixed parameters at inference" nearby. Do not expand architecture or imply time-varying parameters.
+> RIGHT: return to the SAME iconic miniature planar cartographic street geometry as in the left stage, finely drawn in light warm grey. Mark A blue, B teal, C warm orange, D gray on the actual roads. Attach a miniature forecast trace to EACH site (or aligned directly adjacent to the map with matching A B C D labels), four individually shaped simple traces, to visually locate the prediction task. Avoid a bare quadrilateral meant to look like a street network. No claim of performance, no axes with numbers, no output of actual measured data. Make the street map to street map correspondence the visual anchor. Overall mood: precise modern scientific cartographic plate. It should look as if a professional in-house scientific illustrator spent time on it. White outer margin minimal, English only.
+
+</details>
+
+## 第三版
 
 沿用第二版街区场景和 A–D 位置，b 将四类位置对齐在同一条时间轴上。逐行校对八步示意：Steady 11111111、Join 00001111、Fault 11110000、Unseen 00000000。图 c 用历史路网切片、观测支持输入和未来路网切片说明输入输出；中心插图为模型概念示意，详细架构见正文图2。
 

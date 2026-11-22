@@ -31,7 +31,7 @@ CITE = {
     1: "yin2025xxltraffic", 2: "zhou2025mogernn", 3: "roth2022forecasting", 4: "mei2023uncertainty", 5: "gupta2023frigate", 6: "lei2025stfit", 7: "yu2024ginar", 8: "yu2025merlin", 9: "marisca2024graph", 10: "che2018recurrent", 11: "chen2021trafficstream", 12: "wang2023pattern", 13: "liu2026general", 14: "wang2026cold", 15: "zhao2026structure", 16: "wang2024stone", 17: "ma2025robust", 18: "cini2022filling", 19: "fang2025efficient", 20: "zhang2023crossformer", 21: "perez2018film", 22: "wang2023graph", 23: "li2018diffusion", 24: "wu2021inductive", 25: "zheng2023increase", 26: "xu2025kits", 27: "su2024spatial", 28: "su2026generalising", 29: "prabowo2024traffic", 30: "liu2025spatiotemporal", 31: "liu2023pristi", 32: "cui2020graph", 33: "wang2023traffic", 34: "zuo2023graph", 35: "huang2026masmamba", 36: "yu2025ginarplus", 37: "chen2025expand", 38: "yu2018spatio", 39: "wu2019graph", 40: "bai2020adaptive", 41: "cini2023taming", 42: "shao2022spatial", 43: "jiang2023pdformer", 44: "lee2024testam", 45: "yun2024flexmoe", 46: "guo2019attention", 47: "fofanah2026pimcst", 48: "zou2026meta",
 }
 FIG = {
-    1: ("fig:intro-support", "figures/intro_observation_support_v3.png", r"\textwidth"),
+    1: ("fig:intro-support", "figures/introduce.pdf", r"\textwidth"),
     2: ("fig:arch", "figures/ALFNet.pdf", r"\textwidth"),
     3: ("fig:condition", "figures/fig2_phase_gain_3seed.pdf", r"\textwidth"),
     4: ("fig:trajectory", "figures/fig3_response_4ds_val.pdf", r"\textwidth"),

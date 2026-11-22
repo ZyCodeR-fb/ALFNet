@@ -11,7 +11,7 @@
 Representative comparison methods of fig3/4/6: the best method of each of the four groups by METR-LA full
 validation LifeAvg MAE (MoGERNN, Merlin, STBP, STGCN). Intervals are 95% percentile intervals of a paired
 bootstrap over the 64 windows (10,000 resamples, seed 20261112). Every figure is written as pdf/svg/png to
-paper/experiments_20261112/figures/ with its plotted values as csv; the pdf is copied to the LaTeX figures folder.
+paper/experiments_20261112/figures/ with its plotted values as csv; figures in the current manuscript also get PDF and PNG copies for LaTeX and Markdown.
 """
 import json
 import shutil
@@ -26,6 +26,9 @@ import pandas as pd
 from matplotlib.colors import TwoSlopeNorm
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from paper.latex_neurips_20261020._scripts.md_to_tex import FIG
+
 OUT = ROOT / 'paper/experiments_20261112/figures'
 TEX = ROOT / 'paper/latex_neurips_20261020/figures'
 OLD = ROOT / 'paper/final_figures_20261017/validation'
@@ -49,14 +52,16 @@ plt.rcParams.update({
 })
 
 
-def save(fig, name, tex_name, data):
-    OUT.mkdir(parents=True, exist_ok=True)
+def save(fig, name, tex_name, data, out_dir=OUT):
+    out_dir.mkdir(parents=True, exist_ok=True)
     for ext in ('pdf', 'svg', 'png'):
-        fig.savefig(OUT / f'{name}.{ext}', bbox_inches='tight', pad_inches=0.02)
+        fig.savefig(out_dir / f'{name}.{ext}', bbox_inches='tight', pad_inches=0.02)
     plt.close(fig)
-    data.to_csv(OUT / f'{name}_values.csv', index=False)
-    shutil.copyfile(OUT / f'{name}.pdf', TEX / tex_name)
-    print('saved', name, '->', tex_name)
+    data.to_csv(out_dir / f'{name}_values.csv', index=False)
+    if f'figures/{tex_name}' in {path for _, path, _ in FIG.values()}:
+        shutil.copyfile(out_dir / f'{name}.pdf', TEX / tex_name)
+        shutil.copyfile(out_dir / f'{name}.png', TEX.parent / 'imgs' / Path(tex_name).with_suffix('.png'))
+    print('saved', out_dir / name)
 
 
 def interventions():

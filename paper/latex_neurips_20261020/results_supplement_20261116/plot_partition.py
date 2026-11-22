@@ -62,8 +62,8 @@ def main():
     ax.legend(loc="lower left", bbox_to_anchor=(-.03, 1), ncol=2, frameon=False)
     ax.spines[["top", "right", "left"]].set_visible(False)
     fig.savefig(PAPER / "figures/figA3_partition_unseen.pdf")
-    fig.savefig(PAPER / "figures/figA3_partition_unseen.svg")
-    fig.savefig(PAPER / "figures/figA3_partition_unseen.png", dpi=600)
+    fig.savefig(Path(__file__).with_name("figA3_partition_unseen.svg"))
+    fig.savefig(PAPER / "imgs/figA3_partition_unseen.png", dpi=300)
     plt.close(fig)
 
 

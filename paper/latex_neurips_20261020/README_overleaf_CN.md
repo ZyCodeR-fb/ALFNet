@@ -6,14 +6,18 @@
 
 ## 1. 更新已有的 Overleaf 项目
 
-Overleaf 项目已经建立并分享给导师，之后不再打包 zip，而是在现有项目中上传文件覆盖旧版：
+Overleaf 项目已经建立并分享给导师。平时在现有项目中按文件更新，需要完整压缩包时见第 4 节。
 
 1. 在 Overleaf 左侧文件树中进入对应文件夹，点 **Upload**，选择本地文件；同名文件会被覆盖。
 2. 每次修改后需要上传的文件见第 4 节；没有变化的文件不必上传。
 3. **覆盖前先看一眼导师是否在 Overleaf 里直接改过正文。** 上传会覆盖同名文件中的全部内容；如果导师改过，先在 Overleaf 的 History 中查看改动，把需要保留的内容合并回本地 md 稿，再重新生成并上传。
 4. 编译器保持 **XeLaTeX**，Main document 为 `main.tex`。
 
-本机没有 TeX 环境，工程只做了静态检查（括号与环境配对、`\ref`/`\label` 对应、引用全部能在 `references.bib` 中找到、`\input` 与图片文件存在）。上传后请在 Overleaf 重新编译，留意日志中的警告（尤其是新公式较长时的 overfull 行），把问题告诉我修改。
+本机已安装用户级 TeX Live，可在本工程目录运行以下命令，用与 Overleaf 相同的 XeLaTeX 引擎检查整稿。输出为 `build/main.pdf`。
+
+```bash
+FONTCONFIG_FILE="$HOME/.texlive-alfnet/fontconfig/fonts.conf" latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+```
 
 ## 2. 文件结构
 
@@ -21,13 +25,15 @@ Overleaf 项目已经建立并分享给导师，之后不再打包 zip，而是�
 |---|---|---|
 | `main.tex` | 导言区（NeurIPS 样式、ctex 中文、natbib 数字编号）、标题、作者占位、各节 `\input` | 是 |
 | `neurips_2026.sty` | NeurIPS 2026 官方样式，未修改 | 是 |
-| `sections/*.tex` | 摘要、引言、相关工作、方法、实验、结论；**由 md 稿生成，不要手改** | 是 |
+| `sections/*.tex` | 摘要、引言、相关工作、方法、实验、结论与附录，由 Markdown 稿生成 | 是 |
 | `tables/*.tex` | 由脚本从冻结结果文件生成的表格主体 | 是 |
-| `figures/` | 图 1（作者 PPT 版 `alfnet.png`）与图 2–6（`final_figures_20261017` 的 PDF 矢量图） | 是 |
-| `references.bib` | 24 条文献，元数据已逐条核对 | 是 |
+| `figures/` | LaTeX 实际引用的定稿 PDF，导出时保留矢量内容和可选文字。图 1 是引言图 `introduce.pdf`，图 2 是架构图 `ALFNet.pdf` | 是 |
+| `imgs/*.png` | Markdown 正文及附录的插图预览，使用相对于稿件的 `../imgs/文件名.png` 路径 | 否 |
+| `imgs/figure_design/`、`imgs/Reference_Image/` | 前者存放设计草图和中间素材，后者存放参考资料 | 否 |
+| `references.bib` | 正文和附录的参考文献库 | 是 |
 | `drafts/manuscript_v6_cn.md` | **编辑源头**：中文 v6 Markdown 稿 | 否 |
 | `tables/provenance.json` | 每张表的数据来源路径与 SHA256 | 否 |
-| `_scripts/` | `md_to_tex.py`（md→各节 tex）、`make_tables.py`（结果文件→表格，并与 md 逐格比对）、`make_overleaf_zip.py`（初次打包用，现已不需要） | 否 |
+| `_scripts/` | `md_to_tex.py` 从 Markdown 生成各节 LaTeX，`make_tables.py` 生成并检查表格，`make_overleaf_zip.py` 可打包完整工程 | 否 |
 | `notes/`、`review_round1/`、`ALIGNMENT_MATRIX_CN.md`、本文件、`CHANGES_FOR_ADVISOR_CN.md` | 对应矩阵、修改记录、引用核对、架构图核对清单、模拟评审 | 否 |
 | `_template_neurips2026/` | 官方模板原件，含正式投稿必需的 `checklist.tex` | 否 |
 
@@ -49,14 +55,13 @@ python paper/latex_neurips_20261020/_scripts/md_to_tex.py
 
 第一条只读取已保存的结果文件，重新写出 `tables/` 并与 md 稿中的表 1、表 2 逐格比对；第二条由 md 稿重新生成 `sections/*.tex`。
 
-2026-10-27 第五轮需要上传覆盖的文件：`sections/abstract.tex`、`sections/method.tex`、`sections/experiments.tex`。`main.tex`、`references.bib`、`figures/` 与其余表格没有变化。
+替换一幅图时，将出版用 PDF 放在 `figures/`，把同版 PNG 放在 `imgs/` 供 Markdown 预览。需要更新文件名时，同时修改 Markdown 的图片路径和 `_scripts/md_to_tex.py` 对应的 PDF 路径，然后重新生成章节。向已有的 Overleaf 项目上传改动的 PDF 和章节文件。
 
-修改历史由 git 记录（分支 `paper/final`），不再另存快照。注意仓库 `.gitignore` 忽略所有名为 `figures/` 的目录，本工程的 `figures/` 是用 `git add -f` 加入的；以后替换图片后同样需要 `git add -f`。
+需要完整压缩包时，在仓库根目录执行 `python paper/latex_neurips_20261020/_scripts/make_overleaf_zip.py`。脚本从 `main.tex` 的章节和表格引用中收集实际使用的图片，并在创建压缩包前检查对应 PDF 是否存在。
 
 ## 5. 尚未包含的内容
 
 - 作者、单位、邮箱（`main.tex` 中的占位）；
 - 致谢与资助声明（`main.tex` 中已留注释的 `ack` 环境）；
 - NeurIPS Paper Checklist：正式投稿必需，原件在 `_template_neurips2026/checklist.tex`，导师阅读版暂未加入；
-- 附录：按作者决定暂不写；
 - 英文版：定稿后整篇翻译，届时去掉 ctex 设置，改回 pdfLaTeX。

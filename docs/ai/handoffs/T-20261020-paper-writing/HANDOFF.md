@@ -2,6 +2,15 @@
 
 任务说明：[PROMPT_ARS_PAPER_CN.md](../../../../paper/writing_20261020/PROMPT_ARS_PAPER_CN.md)。用 ARS（academic-research-skills 3.23.1）补写方法、摘要、结论 → NeurIPS LaTeX → 模拟评审 → 修改。实验已冻结；不训练、不评估、不访问测试集、不改模型/配置/权重/结果；不 commit/push。
 
+## 作者修订版引言图与论文图片目录 · 2026-11-23
+
+当前图 1 使用作者的 [introduce.pdf](../../../../paper/latex_neurips_20261020/figures/introduce.pdf)。自检确认 B、C 前六步的状态进度分别为 0 和 1，FiLM 由 ALFTemporal 指向 ALFGraph。引言按图中 B 的短历史与邻域信息展开，曲线为一小时预测示意。活动 Markdown 稿的 11 张 PNG 已集中至 `imgs/`，Overleaf 的 `figures/` 中只保留相应 11 份 PDF。XeLaTeX 编译稿在 `paper/latex_neurips_20261020/build/main_20261123.pdf`，图 1 位于第 2 页。
+
+## 引言图第四版 · 2026-11-22
+
+- 当前稿在 `paper/final`、基于 `10dc5eb` 的工作区。图 1 保留城市插画，采用 12 步观测支持矩阵和新的全路网预测示意。原图、组版脚本、生图提示词和参考图见[设计记录](../../../../paper/latex_neurips_20261020/notes/INTRO_FIGURE_DESIGN_CN.md)。
+- 自检已完成。用合成节点核对 b 的角色、掩码和状态进度，用 ReaCH 环境运行 `_scripts/make_intro_figure.py`，核对 Markdown 与生成的 LaTeX 图注。已用 XeLaTeX 编译并查看第 2 页，整稿在 `paper/latex_neurips_20261020/build/main_20261122.pdf`。
+
 ## 补充实验准备：候选方法与服务器提示词 — 2026-11-03
 
 - **用户指令**：2.2 只有 GinAR、2.3 没有比较方法，每类给两个最合适的候选（按训练结果最终选择）；SAHC 与 OS 整体消融；实验在 Ubuntu 服务器上进行，最多同时 3 个，不终止他人进程。

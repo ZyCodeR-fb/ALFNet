@@ -15,7 +15,6 @@ Every figure is written as pdf/svg/png with its plotted values as csv to paper/e
 and the pdf is copied to the LaTeX figures folder. summary.json holds the numbers quoted in the text.
 """
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -28,9 +27,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.plot_paper_figures_20261112 import COL, DATASETS, DISPLAY, MARK, WIDTH  # noqa: E402  (also sets the style)
+from scripts.plot_paper_figures_20261112 import save as save_paper_figure
 
 OUT = ROOT / 'paper/experiments_20261113/figures'
-TEX = ROOT / 'paper/latex_neurips_20261020/figures'
 SRC = ROOT / 'paper/experiments_20261113/interventions/validation'
 RATIO = next((ROOT / 'artifacts/evaluation/ratio_test_20261113').glob('*/test_results.json'))
 UNIT = {'METRLA': 'mph', 'PEMSBAY': 'mph', 'PEMS04': 'veh/5 min', 'PEMS08': 'veh/5 min'}
@@ -43,13 +42,7 @@ SUMMARY = {}
 
 
 def save(fig, name, tex_name, data):
-    OUT.mkdir(parents=True, exist_ok=True)
-    for ext in ('pdf', 'svg', 'png'):
-        fig.savefig(OUT / f'{name}.{ext}', bbox_inches='tight', pad_inches=0.02)
-    plt.close(fig)
-    data.to_csv(OUT / f'{name}_values.csv', index=False)
-    shutil.copyfile(OUT / f'{name}.pdf', TEX / tex_name)
-    print('saved', name, '->', tex_name)
+    save_paper_figure(fig, name, tex_name, data, out_dir=OUT)
 
 
 def load(ds):
