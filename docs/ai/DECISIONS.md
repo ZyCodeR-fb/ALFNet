@@ -1,5 +1,13 @@
 # Decision log
 
+## D-20261126-METRLA-HORIZONS
+
+The author approved six methods on METR-LA, with one paired run seed (32),
+12-step histories and independent 24- and 48-step training. Validation uses
+the shared legal origins for H=12/24/48 and selects each checkpoint by
+full-window LifeAvg MAE. Single-split point estimates support this supplement.
+[Study design](../../paper/latex_neurips_20261020/notes/METRLA_FORECAST_HORIZON_PLAN_CN.md)
+
 ## D-20261006-FOUR-DATASET-FINAL-SCHEME
 
 User accepts old speed and enhanced flow configurations as one parameterized

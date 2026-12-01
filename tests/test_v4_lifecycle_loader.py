@@ -10,6 +10,7 @@ is whether measurements the phase forbids can reach anything at all.
 
 import hashlib
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -88,6 +89,28 @@ def test_cohort_ids_are_global_and_in_range(datasets):
 def test_a_dataset_without_a_context_fails_closed():
     with pytest.raises(ContextRefused, match="requires a RuntimeDataContext"):
         V4LifecycleDataset(None, PAYLOAD)
+
+
+def test_paired_horizons_use_the_intersection_of_individually_legal_starts():
+    # Only node zero is in scope. Its late reading makes otherwise empty short
+    # windows valid for longer targets; the longer targets also exclude tail starts.
+    natural = np.zeros((32, 2), dtype=bool)
+    natural[:, 1] = True
+    natural[[9, 24], 0] = True
+    ds = SimpleNamespace(context=SimpleNamespace(phase="train", signal_scope=[0]),
+                         boundaries={"train": (2, 29)}, input_len=3, slide_step=2,
+                         natural=natural)
+    horizons = [2, 4, 8]
+    individual = []
+    for h in horizons:
+        ds.paired_horizons = [h]
+        V4LifecycleDataset._build_origins(ds)
+        individual.append(set(ds.origins))
+    expected = set.intersection(*individual)
+    assert expected and all(expected < starts for starts in (individual[0], individual[-1]))
+    ds.paired_horizons = horizons
+    V4LifecycleDataset._build_origins(ds)
+    assert ds.origins.tolist() == sorted(expected)
 
 
 # --- scaler -------------------------------------------------------------------

@@ -1,5 +1,19 @@
 # Experiment evidence index
 
+## 2026-11-28 METR-LA paired forecast-horizon test complete
+
+Plan `cf13502e`, 18 validation replays and 18 tests on 6,342 common origins.
+ALFNet firsts are 33/33 at H12, 29/33 at H24 and 18/33 at H48. The new horizons
+yield 47/66 (71.2%). At H24/H48, full-window LifeAvg MAE improves 18.06%/9.79%
+over the best baseline. The single-step improvement at four hours is 5.02%.
+[Test report, complete tables and lead curves](../../paper/latex_neurips_20261020/results_horizons_20261128/TEST_CN.md)
+
+## 2026-11-26 METR-LA forecast horizons
+
+Plan `4c9c2fd3` covers twelve seed-32 training runs. The shared-origin audit
+matched 19,658 training windows and 6,689 validation windows across H=12/24/48.
+All twelve long-horizon probes passed. [Run status](../../artifacts/experiments/metrla_horizons_seed32_20261126/4c9c2fd39c3473df6ef2acdf06361c02c9459ad4bde035b48aed2beb94599099/queue_status.json)
+
 ## 2026-11-20 Supplement test complete
 
 Test plan `15c992e9` completed 10/10, seed 32, validation replay max difference 0. BFS increased all six speed-dataset test Unseen errors. Test LifeAvg firsts after OS decomposition: no role 9, Full 2, no mask 1 (same winners with other Table 3 ablations). [Test values and split comparison](../../paper/latex_neurips_20261020/results_supplement_20261116/TEST_CN.md).

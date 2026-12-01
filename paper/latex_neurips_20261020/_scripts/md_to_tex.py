@@ -33,12 +33,13 @@ CITE = {
 FIG = {
     1: ("fig:intro-support", "figures/introduce.pdf", r"\textwidth"),
     2: ("fig:arch", "figures/ALFNet.pdf", r"\textwidth"),
-    3: ("fig:condition", "figures/fig2_phase_gain_3seed.pdf", r"\textwidth"),
-    4: ("fig:trajectory", "figures/fig3_response_4ds_val.pdf", r"\textwidth"),
-    5: ("fig:layout", "figures/fig4_layout_4ds_val.pdf", r"\textwidth"),
-    6: ("fig:hparam", "figures/fig5_hparams_val.pdf", r"\textwidth"),
-    7: ("fig:ratio", "figures/fig6_ratio_test.pdf", r"\textwidth"),
-    8: ("fig:cases", "figures/fig7_cases_4ds_val.pdf", r"\textwidth"),
+    3: ("fig:horizon", "figures/horizon_forecast.pdf", r"\textwidth"),
+    4: ("fig:condition", "figures/fig2_phase_gain_3seed.pdf", r"\textwidth"),
+    5: ("fig:trajectory", "figures/fig3_response_4ds_val.pdf", r"\textwidth"),
+    6: ("fig:layout", "figures/fig4_layout_4ds_val.pdf", r"\textwidth"),
+    7: ("fig:hparam", "figures/fig5_hparams_val.pdf", r"\textwidth"),
+    8: ("fig:ratio", "figures/fig6_ratio_test.pdf", r"\textwidth"),
+    9: ("fig:cases", "figures/fig7_cases_4ds_val.pdf", r"\textwidth"),
     "A1": ("fig:app-traj-diff", "figures/figA_trajectory_diff_val.pdf", r"\linewidth"),
     "A2": ("fig:app-router", "figures/figA1_router_gates.pdf", r"\linewidth"),
     "A3": ("fig:app-partition", "figures/figA3_partition_unseen.pdf", r"\linewidth"),
@@ -47,9 +48,11 @@ TAB = {1: ("tab:main_speed", "tables/main_speed"), 2: ("tab:main_flow", "tables/
        3: ("tab:ablation", "tables/ablation_lifeavg")}
 # appendix: the text is in the draft (sections "附录A", "附录B", "附录C"); the tabular files come from make_appendix.py
 APP_TAB = {1: "tab:app-lifeavg", 2: "tab:app-phase-metrla", 3: "tab:app-phase-pemsbay", 4: "tab:app-phase-pems04",
-           5: "tab:app-phase-pems08", 6: "tab:app-abl-scenario", 7: "tab:app-abl-phase", 8: "tab:app-ratio"}
+           5: "tab:app-phase-pems08", 6: "tab:app-abl-scenario", 7: "tab:app-abl-phase", 8: "tab:app-ratio",
+           9: "tab:app-horizons", 10: "tab:app-horizons-scenario"}
 APP_TAB_FILE = {1: "app_lifeavg", 2: "app_phase_metrla", 3: "app_phase_pemsbay", 4: "app_phase_pems04",
-                5: "app_phase_pems08", 6: "app_ablation_scenario", 7: "app_ablation_phase", 8: "app_ratio"}
+                5: "app_phase_pems08", 6: "app_ablation_scenario", 7: "app_ablation_phase", 8: "app_ratio",
+                9: "app_horizons", 10: "app_horizons_scenario"}
 APP_TAB_NO_RESIZE = set()
 APP_FIG = {n: FIG[f"A{n}"][0] for n in (1, 2, 3)}
 PIPE_TABLES = ["tables/datasets", "tables/settings", "tables/hparam_grid"]
@@ -94,11 +97,11 @@ def inline(text):
         chunk = re.sub(r"第([2-5])节", lambda m: "第\\ref{" + SECTION_LABEL[m.group(1)] + "}节", chunk)
         chunk = re.sub(r"(?<![\d.])([2-5])\.([1-8])(?![\d%\\])",
                        lambda m: "\\ref{sec:" + m.group(1) + "_" + m.group(2) + "}", chunk)
-        chunk = re.sub(r"表A([1-9])–A([1-9])", lambda m: "表\\ref{" + APP_TAB[int(m.group(1))] + "}--\\ref{"
+        chunk = re.sub(r"表A([1-9]\d?)–A([1-9]\d?)", lambda m: "表\\ref{" + APP_TAB[int(m.group(1))] + "}--\\ref{"
                        + APP_TAB[int(m.group(2))] + "}", chunk)
-        chunk = re.sub(r"表A([1-9])(?![\d])", lambda m: "表\\ref{" + APP_TAB[int(m.group(1))] + "}", chunk)
+        chunk = re.sub(r"表A([1-9]\d?)(?![\d])", lambda m: "表\\ref{" + APP_TAB[int(m.group(1))] + "}", chunk)
         chunk = re.sub(r"图A([1-9])(?![\d])", lambda m: "图\\ref{" + APP_FIG[int(m.group(1))] + "}", chunk)
-        chunk = re.sub(r"图([1-8])(?![\d])", lambda m: "图\\ref{" + FIG[int(m.group(1))][0] + "}", chunk)
+        chunk = re.sub(r"图([1-9])(?![\d])", lambda m: "图\\ref{" + FIG[int(m.group(1))][0] + "}", chunk)
         chunk = re.sub(r"表([1-3])(?![\d])", lambda m: "表\\ref{" + TAB[int(m.group(1))][0] + "}", chunk)
         chunk = re.sub(r"式\((\d+)\)", lambda m: "式~\\eqref{eq:" + m.group(1) + "}", chunk)
         pieces.append(chunk)
@@ -144,7 +147,10 @@ def convert_block(lines, pipe_counter):
             label, path, width = FIG[n if n.startswith("A") else int(n)]
             m = re.match(r"\*\*图A?\d\u3000(.+?)\*\*\s*(.*)", cap)
             caption = "\\textbf{" + inline(m.group(1)) + "}" + inline(m.group(2))
-            out += ["\\begin{figure}[tp]" if n.startswith("A") else "\\begin{figure}[t]", "\\centering"]
+            placement = "tp" if n.startswith("A") else "t"
+            if label == "fig:condition":
+                placement = "hbp"  # Keep the phase heatmap with §4.3, after the horizon discussion.
+            out += [f"\\begin{{figure}}[{placement}]", "\\centering"]
             out += ["% " + note for note in notes]
             out += [f"\\includegraphics[width={width}]{{{path}}}",
                     f"\\caption{{{caption}}}", f"\\label{{{label}}}", "\\end{figure}"]
@@ -158,13 +164,14 @@ def convert_block(lines, pipe_counter):
             while not lines[i].startswith("</table>"):
                 i += 1
             i += 1
-            n = re.match(r"\*\*表(A?\d)", pending_caption).group(1)
-            m = re.match(r"\*\*表A?\d\u3000(.+?)\*\*\s*(.*)", pending_caption)
+            n = re.match(r"\*\*表(A?\d+)", pending_caption).group(1)
+            m = re.match(r"\*\*表A?\d+\u3000(.+?)\*\*\s*(.*)", pending_caption)
             caption = "\\textbf{" + inline(m.group(1)) + "}" + inline(m.group(2))
             if n.startswith("A"):
                 k = int(n[1:])
                 body = f"\\input{{tables/{APP_TAB_FILE[k]}}}"
-                out += ["\\begin{table}[p]", "\\centering", f"\\caption{{{caption}}}", f"\\label{{{APP_TAB[k]}}}",
+                placement = "htbp" if k in (9, 10) else "p"
+                out += [f"\\begin{{table}}[{placement}]", "\\centering", f"\\caption{{{caption}}}", f"\\label{{{APP_TAB[k]}}}",
                         "\\small", body if k in APP_TAB_NO_RESIZE else f"\\resizebox{{\\linewidth}}{{!}}{{{body}}}",
                         "\\end{table}"]
                 pending_caption = None
@@ -187,6 +194,9 @@ def convert_block(lines, pipe_counter):
         if heading:
             level, major, minor, title = heading.groups()
             if level == "###":
+                if (major, minor) == ("A", "6"):
+                    # Keep the compact A9 with its study, ahead of the figures from Appendix B.
+                    out += [r"\clearpage", r"\suppressfloats[t]"]
                 out.append(f"\\subsection{{{inline(title)}}}\\label{{sec:{major}_{minor}}}")
             i += 1
             continue

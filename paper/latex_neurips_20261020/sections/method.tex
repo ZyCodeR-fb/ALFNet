@@ -5,29 +5,31 @@
 \centering
 % 图2：使用 PDF 矢量架构图。
 \includegraphics[width=\textwidth]{figures/ALFNet.pdf}
-\caption{\textbf{ALFNet 总体架构。}左列为输入：可见历史 $\mathbf{X}$、生命周期上下文 $\mathbf{S}=[\mathbf{R},\mathbf{a},\mathbf{M}]$ 与静态路网（\ref{sec:3_1}节）；第二列为 SAHC（\ref{sec:3_2}节）；右上为 ALFTemporal 及其 FiLM 参数头（\ref{sec:3_3}节）；右下为 ALFGraph，包括 OS 路由的图编码器、FiLM 调制、残差自回归解码、参考恢复与角色缩放图修正（\ref{sec:3_4}节）。}
+\caption{\textbf{ALFNet 总体架构。}左列为输入：可见历史 $\mathbf{X}$ 与静态路网（\ref{sec:3_1}节），以及生命周期上下文 $\mathbf{S}=[\mathbf{R},\mathbf{a},\mathbf{M}]$（\ref{sec:3_2}节）；第二列为 SAHC（\ref{sec:3_2}节）；右上为 ALFTemporal 及其 FiLM 参数头（\ref{sec:3_3}节）；右下为 ALFGraph，包括 OS 路由的图编码器、FiLM 调制、残差自回归解码、参考恢复与角色缩放图修正（\ref{sec:3_4}节）。}
 \label{fig:arch}
 \end{figure}
 
 \subsection{问题设置}\label{sec:3_1}
 
-\textbf{路网与数据。} 路网表示为有向加权图 $\mathcal{G}=(\mathcal{V},\mathbf{A})$，$|\mathcal{V}|=N$，$\mathbf{A}\in\mathbb{R}_{\ge 0}^{N\times N}$ 为加权邻接矩阵，全部节点的拓扑与静态属性在训练和推理中均可见。节点划分为已知节点 $\mathcal{V}_K$ 以及验证、测试保留节点 $\mathcal{V}_V$、$\mathcal{V}_T$：训练只读取 $\mathcal{V}_K$ 的读数，验证与测试分别加入 $\mathcal{V}_V$ 与 $\mathcal{V}_T$ 的历史，模型参数不再更新。给定历史长度 $L$ 与预测长度 $H$（本文均为12），记标准化后的历史为 $\mathbf{X}\in\mathbb{R}^{L\times N}$，未来目标为 $\mathbf{Y}\in\mathbb{R}^{H\times N}$，观测掩码为 $\mathbf{M}\in\{0,1\}^{L\times N}$，不可用位置的输入置零；$\mathbf{x}_t$、$\mathbf{m}_t$ 为 $\mathbf{X}$ 与 $\mathbf{M}$ 的第 $t$ 行。
+\textbf{路网。} 路网表示为有向加权图 $\mathcal{G}=(\mathcal{V},\mathbf{A})$，其中 $\mathcal{V}$ 为 $N$ 个节点（传感器位置）的集合，$\mathbf{A}\in\mathbb{R}_{\ge 0}^{N\times N}$ 为加权邻接矩阵。全部节点的拓扑与静态属性在训练和推理中均可见。
 
-\textbf{观测支持的表示。} 除掩码外，本文用两个逐步变量描述 OS。第 $t$ 步的每个节点属于四种观测角色之一：在线（ON），节点可读且没有发生接入或失效；新接入（NEW），节点在窗口内接入并开始提供读数；已失效（OFF），节点原本可读，在窗口内失效；无观测（UNO），节点在该步没有可读历史，包括尚未接入的节点和读数不向当前阶段开放的保留节点。这四种角色与 MoGERNN 对传感器的四类划分相对应~\citep{zhou2025mogernn}，不同的是本文的角色逐步定义，同一节点在一个窗口内可以由 UNO 变为 NEW，或由 ON 变为 OFF。$\mathbf{R}_t\in\{0,1\}^{N\times4}$ 为角色的 one-hot 编码。状态进度 $\mathbf{a}_t\in[0,1]^{N}$ 描述接入或失效已持续的比例：ON 为1，UNO 为0，NEW 与 OFF 为 $\lambda/L$，$\lambda$ 是接入或失效后已经过的步数。掩码满足 $M_{t,n}=1$ 当且仅当该读数自然有效且节点为 ON 或 NEW；自然缺失只改变掩码，不改变角色。三者逐步拼接为生命周期上下文
+\textbf{交通信号。} 记 $\mathbf{x}_t\in\mathbb{R}^{N}$ 为第 $t$ 步各节点的交通读数（速度或流量）。在长度为 $L$ 的历史窗口内，读数为 $\mathbf{X}=[\mathbf{x}_1,\dots,\mathbf{x}_L]^{\top}\in\mathbb{R}^{L\times N}$，观测掩码 $\mathbf{M}\in\{0,1\}^{L\times N}$ 标明哪些读数可用；未来 $H$ 步的目标为 $\mathbf{Y}=[\mathbf{x}_{L+1},\dots,\mathbf{x}_{L+H}]^{\top}\in\mathbb{R}^{H\times N}$。窗口内的观测记录 $\mathcal{X}$ 包括可见读数 $\mathbf{M}\odot\mathbf{X}$、掩码 $\mathbf{M}$ 以及各传感器在窗口内接入或失效的时刻。
+
+\textbf{问题定义。} 节点分为已知节点与保留节点，训练只使用已知节点的读数，保留节点的读数只在推理时进入历史窗口。给定观测记录与路网，目标是学习映射
 \begin{equation}\label{eq:1}
-\mathbf{S}_t=[\mathbf{R}_t,\ \mathbf{a}_t,\ \mathbf{m}_t]\in\mathbb{R}^{N\times 6},\qquad t=1,\dots,L.
+\hat{\mathbf{Y}}=f_{\theta}\big(\mathcal{X},\ \mathcal{G}\big)\in\mathbb{R}^{H\times N},
 \end{equation}
-本文假设观测角色与状态进度已知，实际应用中可由传感器的接入记录与故障检测获得。
-
-\textbf{场景与预测任务。} 按目标节点在窗口内的角色轨迹，OS 的变化归纳为四类场景。记 $m\in\{1,\dots,L\}$ 为接入或失效之后已持续的步数：Unseen 中目标节点全程为 UNO；Steady 中全程为 ON；Join 中前 $L-m$ 步为 UNO、最后 $m$ 步为 NEW；Fault 中前 $L-m$ 步为 ON、最后 $m$ 步为 OFF。Join 中 $m$ 越大，可读的新读数越多；Fault 中 $m$ 越大，缺失的近期读数越多。训练时四类场景均在已知节点上模拟。预测任务是学习映射
-\begin{equation}\label{eq:2}
-\hat{\mathbf{Y}}=f_{\theta}\big(\mathbf{X}\odot\mathbf{M},\ \mathbf{S}_{1:L},\ \mathbf{A},\ \mathcal{T}\big)\in\mathbb{R}^{H\times N},
-\end{equation}
-其中 $\mathcal{T}$ 为窗口内各步的日历信息（日内时段与星期）。同一节点在不同窗口中可以处于不同的观测角色，因此模型依据当前窗口的 OS 组织计算，而不是依据节点是否参与过训练。
+其中参数 $\theta$ 在推理时保持不变，对全部节点与全部窗口共用。与常规设置不同，$\mathbf{M}$ 可以在窗口内随传感器的接入或失效而变化，每个节点至多发生一次：接入的节点在最后 $m$ 步开始提供读数，失效的节点在最后 $m$ 步不再提供读数，$m\in\{1,\dots,L\}$ 为事件之后已持续的步数。按目标节点在窗口内的观测轨迹，任务包含四类场景：全程无读数（Unseen）、全程可读（Steady）、窗口内接入（Join）与窗口内失效（Fault）。接入与失效的时刻实际中可由设备的接入记录与故障检测获得；通信丢包等自然缺失只改变 $\mathbf{M}$，不视为接入或失效。
 
 \subsection{观测支持感知历史补全（SAHC）}\label{sec:3_2}
 
-SAHC 对全部节点的 $L$ 步历史运行一次，为后续两个模块提供同一份补全后的历史。它采用图循环插补的结构~\citep{cini2022filling}，沿时间正、反两个方向各运行一个图循环层。以正向为例，记 $\mathbf{h}_{t-1}\in\mathbb{R}^{N\times64}$ 为上一步的隐藏状态，第 $t$ 步的计算为
+\textbf{观测支持的表示。} SAHC、ALFTemporal 与 ALFGraph 读取同一份 OS 表示。掩码只说明某一步有没有读数：窗口内全无读数的节点可能尚未接入，也可能从窗口第一步起就已失效；只有几步读数的节点，掩码也不说明接入或失效已经持续了多久。因此，ALFNet 依据观测记录中的接入与失效时刻，在掩码之外构造两个逐步变量。第 $t$ 步的每个节点属于四种观测角色之一：在线（ON），节点可读且没有发生接入或失效；新接入（NEW），节点在窗口内接入并开始提供读数；已失效（OFF），节点原本可读，在窗口内失效；无观测（UNO），节点在该步没有可读历史，包括尚未接入的节点和读数不向当前训练或评价阶段开放的保留节点。这四种角色与 MoGERNN 对传感器的四类划分相对应~\citep{zhou2025mogernn}，不同的是本文的角色逐步定义，同一节点在一个窗口内可以由 UNO 变为 NEW，或由 ON 变为 OFF。$\mathbf{R}_t\in\{0,1\}^{N\times4}$ 为角色的 one-hot 编码。状态进度 $\mathbf{a}_t\in[0,1]^{N}$ 描述接入或失效已持续的比例：ON 为1，UNO 为0，NEW 与 OFF 为截至第 $t$ 步事件已持续的步数除以 $L$。记 $\mathbf{m}_t$ 为 $\mathbf{M}$ 的第 $t$ 行，$M_{t,n}=1$ 当且仅当该读数自然有效且节点为 ON 或 NEW。三者逐步拼接为生命周期上下文
+\begin{equation}\label{eq:2}
+\mathbf{S}_t=[\mathbf{R}_t,\ \mathbf{a}_t,\ \mathbf{m}_t]\in\mathbb{R}^{N\times 6},\qquad t=1,\dots,L.
+\end{equation}
+同一节点在不同窗口中可以处于不同的观测角色，因此模型依据当前窗口的 OS 组织计算，而不是依据节点是否参与过训练。
+
+\textbf{图循环补全。} SAHC 对全部节点的 $L$ 步历史运行一次，为后续两个模块提供同一份补全后的历史；读数在模型内部经过标准化，不可用位置置零。它采用图循环插补的结构~\citep{cini2022filling}，沿时间正、反两个方向各运行一个图循环层。以正向为例，记 $\mathbf{h}_{t-1}\in\mathbb{R}^{N\times64}$ 为上一步的隐藏状态，第 $t$ 步的计算为
 \begin{equation}\label{eq:3}
 \tilde{\mathbf{x}}_t=\mathbf{m}_t\odot\mathbf{x}_t+(\mathbf{1}-\mathbf{m}_t)\odot\hat{\mathbf{x}}_t,\qquad \mathbf{h}_t=\mathrm{GRU}_{\mathcal{D}}\big([\tilde{\mathbf{x}}_t,\ \mathbf{S}_t],\ \mathbf{h}_{t-1}\big),
 \end{equation}
@@ -46,7 +48,7 @@ SAHC 对全部节点的 $L$ 步历史运行一次，为后续两个模块提供�
 
 ALFTemporal 从其他节点的历史中为每个节点提取条件特征。它只为 ALFGraph 提供调制参数，不单独输出预测。
 
-\textbf{节点表示。} 对节点 $n$，把共享历史、生命周期上下文与日历信息沿时间排成 $\mathbf{F}_n=[\bar{\mathbf{X}}_{:,n},\ \mathbf{S}_{1:L,n},\ \boldsymbol{\tau},\ \boldsymbol{\delta}]\in\mathbb{R}^{L\times9}$，其中 $\boldsymbol{\tau}$、$\boldsymbol{\delta}$ 为归一化的日内时段与星期。整个窗口被映射为一个 token，再拼接日历嵌入与结构嵌入：
+\textbf{节点表示。} 对节点 $n$，把共享历史、生命周期上下文与日历信息沿时间排成 $\mathbf{F}_n=[\bar{\mathbf{X}}_{:,n},\ \mathbf{S}_{1:L,n},\ \boldsymbol{\tau},\ \boldsymbol{\delta}]\in\mathbb{R}^{L\times9}$，其中 $\boldsymbol{\tau}$、$\boldsymbol{\delta}$ 为由窗口各步的时间戳计算并归一化的日内时段与星期。整个窗口被映射为一个 token，再拼接日历嵌入与结构嵌入：
 \begin{equation}\label{eq:6}
 \mathbf{z}^{0}_n=\big[\mathrm{vec}(\mathbf{F}_n)\,\mathbf{W}_e\ \|\ \mathbf{E}^{\mathrm{tod}}\ \|\ \mathbf{E}^{\mathrm{dow}}\ \|\ \phi(\mathbf{g}_n)\big]\in\mathbb{R}^{D},
 \end{equation}

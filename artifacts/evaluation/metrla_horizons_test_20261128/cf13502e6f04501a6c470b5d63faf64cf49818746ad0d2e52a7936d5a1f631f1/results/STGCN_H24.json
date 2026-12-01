@@ -1,0 +1,146 @@
+{
+  "key": "STGCN_H24",
+  "horizon": 24,
+  "epoch": 17,
+  "table": {
+    "schema_version": 1,
+    "split": "test",
+    "note": "Paired-origin METR-LA seed 32 test.",
+    "aggregation": {
+      "row_metrics": "sum/count per cell (v4_metrics.row_metrics)",
+      "within_k": "mean inside calendar stratum, then 5/7-2/7 weighted",
+      "across_k": "equal-weight mean over evidence lengths",
+      "LifeAvg": "mean(Unseen, Steady, Join, Fault)",
+      "mape_denominator": "clamp(|target|, min=1e-06)",
+      "scale": "original units (normalised * std + mean)"
+    },
+    "main": {
+      "Unseen": {
+        "MAE": 7.096159842121215,
+        "RMSE": 9.757195375686454,
+        "MAPE": 18.44113378277101,
+        "valid_target_count": 418994,
+        "origin_count": 1570,
+        "sample_count": 1570,
+        "finite": true
+      },
+      "Steady": {
+        "MAE": 4.593724867961744,
+        "RMSE": 7.492213481251589,
+        "MAPE": 14.460024850819625,
+        "valid_target_count": 409512,
+        "origin_count": 1576,
+        "sample_count": 1576,
+        "finite": true
+      },
+      "Join": {
+        "MAE": 4.95150028267412,
+        "RMSE": 7.768883538550386,
+        "MAPE": 14.607596569129853,
+        "valid_target_count": 412849,
+        "origin_count": 1566,
+        "sample_count": 1566,
+        "finite": true
+      },
+      "Fault": {
+        "MAE": 5.05038009102871,
+        "RMSE": 7.896702314045885,
+        "MAPE": 16.23739520514989,
+        "valid_target_count": 405602,
+        "origin_count": 1566,
+        "sample_count": 1566,
+        "finite": true
+      },
+      "LifeAvg": {
+        "MAE": 5.422941270946447,
+        "RMSE": 8.228748677383578,
+        "MAPE": 15.936537601967597,
+        "valid_target_count": 1646957,
+        "origin_count": 6278,
+        "sample_count": 6278,
+        "finite": true,
+        "derived_from": [
+          "Unseen",
+          "Steady",
+          "Join",
+          "Fault"
+        ]
+      }
+    },
+    "phase": {
+      "Cold": {
+        "MAE": 5.584835428686014,
+        "RMSE": 8.212270506597093,
+        "MAPE": 16.07443449353852,
+        "valid_target_count": 35096,
+        "origin_count": 133,
+        "sample_count": 133,
+        "finite": true
+      },
+      "Warm": {
+        "MAE": 4.872927682103528,
+        "RMSE": 7.677228002439206,
+        "MAPE": 14.424059390803524,
+        "valid_target_count": 343361,
+        "origin_count": 1302,
+        "sample_count": 1302,
+        "finite": true
+      },
+      "Ready": {
+        "MAE": 5.103891142368148,
+        "RMSE": 8.242051931615475,
+        "MAPE": 14.976130427984488,
+        "valid_target_count": 34392,
+        "origin_count": 131,
+        "sample_count": 131,
+        "finite": true
+      },
+      "Onset": {
+        "MAE": 5.126544629512263,
+        "RMSE": 8.131959484946616,
+        "MAPE": 17.062094606232247,
+        "valid_target_count": 33581,
+        "origin_count": 130,
+        "sample_count": 130,
+        "finite": true
+      },
+      "Decay": {
+        "MAE": 4.996550062946329,
+        "RMSE": 7.802821151509806,
+        "MAPE": 15.961660610406781,
+        "valid_target_count": 338508,
+        "origin_count": 1305,
+        "sample_count": 1305,
+        "finite": true
+      },
+      "Outage": {
+        "MAE": 5.512515833368981,
+        "RMSE": 8.600256768505911,
+        "MAPE": 18.170041751498623,
+        "valid_target_count": 33513,
+        "origin_count": 131,
+        "sample_count": 131,
+        "finite": true
+      }
+    }
+  },
+  "leads": {},
+  "samples": 6342,
+  "model": "STGCN",
+  "seed": 32,
+  "validation_replay_delta": 4.582831849120339e-06,
+  "plan_sha256": "cf13502e6f04501a6c470b5d63faf64cf49818746ad0d2e52a7936d5a1f631f1",
+  "checkpoint_sha256": "84a58e128bdc154e689a229ba52d655899e14ef943480bf3cae0640e091989ca",
+  "test_exposure_hash": "d1739f4ff7dfa0f155f3acc54b6c4216ecd954c531956bbdbf84eabefc54ff12",
+  "origins_sha256": "64c546b09f623278317af76352424a0ea06ae6d3a137f9d274957c06800c3551",
+  "schedule_sha256": "43e9434c54bab1ab43ff35203b2c238baa309e62ed88ad479fb9eef4d258363b",
+  "input_target_hashes": {
+    "base_visible_input": "70386c65821f1a920aaf2d328f1f25df625b99b0436b6cf250501e9ae800e4c0",
+    "input_available_mask": "7ad3c7107b76ce2850d251285315d39feda5a7d2df8cf30959f1b99aadd029f9",
+    "lifecycle_context": "c890710c6dd33328011bba310873465ec6e1d5ac2ad207ea2ebfa8c8b1dce842",
+    "target_12": "562b63b65c5abb7804c2b188273713eb5f8ad5e0709f87f7edc4702072ec1feb",
+    "loss_mask_12": "ed9a0229d7f949be897371f125836fb46340bf03346dd2e473bda97cf05f1783",
+    "target_24": "6555b15f80c9a6666647b0de101184048a69f3996601d1599927eebe6570e864",
+    "loss_mask_24": "778a03712ad3f2ece28640ed48b629ba035da5392171ccdf49136c4e2c8be0c5"
+  }
+}

@@ -286,11 +286,13 @@ def build_v4_session(config_path, device="cpu", run_seed=None, batch_size=None,
     #      validation window changed.
     train_dataset = V4LifecycleDataset(
         train_context, payload_path, input_len=args.input_len,
+        paired_horizons=getattr(args, "paired_horizons", None),
         pred_len=args.pred_len, slide_step=args.slide_step, freq=args.freq,
         seed=seeds["derived"]["train_schedule"], epoch=0,
         validation_seed=validation_seed)
     validation_dataset = V4LifecycleDataset(
         validation_context, payload_path, input_len=args.input_len,
+        paired_horizons=getattr(args, "paired_horizons", None),
         pred_len=args.pred_len, slide_step=args.slide_step, freq=args.freq,
         seed=seeds["derived"]["train_schedule"], epoch=0,
         validation_seed=validation_seed,

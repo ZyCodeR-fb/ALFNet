@@ -41,7 +41,7 @@ FONTCONFIG_FILE="$HOME/.texlive-alfnet/fontconfig/fonts.conf" latexmk -xelatex -
 
 1. 讨论用 Overleaf 的**评论**功能（选中文字后添加评论）。
 2. 导师若直接在 Overleaf 改正文，请把改动告诉我或下载 Source，我把它合并回 md 稿，再重新生成 tex；否则下次上传会覆盖这些改动。
-3. **仓库中的 md 稿与结果文件始终是可追溯的源头。** 表格数值只能由 `_scripts/make_tables.py` 从冻结结果重新生成；不要在 Overleaf 里直接改表中数字。
+3. **仓库中的 md 稿与结果文件始终是可追溯的源头。** 正文表格由 `_scripts/make_tables.py` 生成，附录表格由 `_scripts/make_appendix.py` 生成。两者均从冻结结果取值。
 
 ## 4. 重新生成与上传（只在仓库中执行）
 
@@ -54,6 +54,8 @@ python paper/latex_neurips_20261020/_scripts/md_to_tex.py
 ```
 
 第一条只读取已保存的结果文件，重新写出 `tables/` 并与 md 稿中的表 1、表 2 逐格比对；第二条由 md 稿重新生成 `sections/*.tex`。
+
+图3与表A9使用长时域实验的独立结果。在仓库根目录运行 `python paper/latex_neurips_20261020/results_horizons_20261128/plot_horizon_figure.py` 可生成论文 PDF 插图和 Markdown PNG。运行 `python paper/latex_neurips_20261020/_scripts/make_appendix.py --horizons-only --write-md` 可从同一份冻结汇总重建表A9，再运行上面的章节生成命令。更新 Overleaf 时，新资产为 `figures/horizon_forecast.pdf` 和 `tables/app_horizons.tex`，与改动的章节一同上传。
 
 替换一幅图时，将出版用 PDF 放在 `figures/`，把同版 PNG 放在 `imgs/` 供 Markdown 预览。需要更新文件名时，同时修改 Markdown 的图片路径和 `_scripts/md_to_tex.py` 对应的 PDF 路径，然后重新生成章节。向已有的 Overleaf 项目上传改动的 PDF 和章节文件。
 

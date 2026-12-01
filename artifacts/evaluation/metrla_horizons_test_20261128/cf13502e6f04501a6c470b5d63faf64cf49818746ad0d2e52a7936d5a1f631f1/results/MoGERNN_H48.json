@@ -1,0 +1,1445 @@
+{
+  "key": "MoGERNN_H48",
+  "horizon": 48,
+  "epoch": 20,
+  "table": {
+    "schema_version": 1,
+    "split": "test",
+    "note": "Paired-origin METR-LA seed 32 test.",
+    "aggregation": {
+      "row_metrics": "sum/count per cell (v4_metrics.row_metrics)",
+      "within_k": "mean inside calendar stratum, then 5/7-2/7 weighted",
+      "across_k": "equal-weight mean over evidence lengths",
+      "LifeAvg": "mean(Unseen, Steady, Join, Fault)",
+      "mape_denominator": "clamp(|target|, min=1e-06)",
+      "scale": "original units (normalised * std + mean)"
+    },
+    "main": {
+      "Unseen": {
+        "MAE": 6.251166089607445,
+        "RMSE": 8.832808023021117,
+        "MAPE": 17.36367927392194,
+        "valid_target_count": 829003,
+        "origin_count": 1572,
+        "sample_count": 1572,
+        "finite": true
+      },
+      "Steady": {
+        "MAE": 5.642774773140811,
+        "RMSE": 8.743235360118035,
+        "MAPE": 18.922717817811126,
+        "valid_target_count": 815115,
+        "origin_count": 1578,
+        "sample_count": 1578,
+        "finite": true
+      },
+      "Join": {
+        "MAE": 5.519119801588514,
+        "RMSE": 8.374995065999096,
+        "MAPE": 16.82052263800537,
+        "valid_target_count": 818966,
+        "origin_count": 1573,
+        "sample_count": 1573,
+        "finite": true
+      },
+      "Fault": {
+        "MAE": 5.7261926370949405,
+        "RMSE": 8.72322562508663,
+        "MAPE": 18.85919596530989,
+        "valid_target_count": 804856,
+        "origin_count": 1571,
+        "sample_count": 1571,
+        "finite": true
+      },
+      "LifeAvg": {
+        "MAE": 5.784813325357927,
+        "RMSE": 8.66856601855622,
+        "MAPE": 17.991528923762083,
+        "valid_target_count": 3267940,
+        "origin_count": 6294,
+        "sample_count": 6294,
+        "finite": true,
+        "derived_from": [
+          "Unseen",
+          "Steady",
+          "Join",
+          "Fault"
+        ]
+      }
+    },
+    "phase": {
+      "Cold": {
+        "MAE": 5.70615039072345,
+        "RMSE": 8.544269063948258,
+        "MAPE": 17.22877779258335,
+        "valid_target_count": 69953,
+        "origin_count": 133,
+        "sample_count": 133,
+        "finite": true
+      },
+      "Warm": {
+        "MAE": 5.520078539335621,
+        "RMSE": 8.37506791923234,
+        "MAPE": 16.874497808357088,
+        "valid_target_count": 679895,
+        "origin_count": 1308,
+        "sample_count": 1308,
+        "finite": true
+      },
+      "Ready": {
+        "MAE": 5.322501834982503,
+        "RMSE": 8.204992535717505,
+        "MAPE": 15.872515779910257,
+        "valid_target_count": 69118,
+        "origin_count": 132,
+        "sample_count": 132,
+        "finite": true
+      },
+      "Onset": {
+        "MAE": 6.063541516053832,
+        "RMSE": 9.508142407669128,
+        "MAPE": 20.44355606200158,
+        "valid_target_count": 65943,
+        "origin_count": 130,
+        "sample_count": 130,
+        "finite": true
+      },
+      "Decay": {
+        "MAE": 5.644436239263718,
+        "RMSE": 8.605964845635707,
+        "MAPE": 18.54051749907692,
+        "valid_target_count": 672443,
+        "origin_count": 1310,
+        "sample_count": 1310,
+        "finite": true
+      },
+      "Outage": {
+        "MAE": 6.206407736448276,
+        "RMSE": 9.110916637013364,
+        "MAPE": 20.46162053094794,
+        "valid_target_count": 66470,
+        "origin_count": 131,
+        "sample_count": 131,
+        "finite": true
+      }
+    }
+  },
+  "leads": {
+    "1": {
+      "Unseen": {
+        "MAE": 5.787403967623441,
+        "valid_target_count": 17462,
+        "origin_count": 1532
+      },
+      "Steady": {
+        "MAE": 3.2774637988543573,
+        "valid_target_count": 17192,
+        "origin_count": 1539
+      },
+      "Join": {
+        "MAE": 3.3826257272097866,
+        "valid_target_count": 17216,
+        "origin_count": 1529
+      },
+      "Fault": {
+        "MAE": 4.33782745818812,
+        "valid_target_count": 16998,
+        "origin_count": 1530
+      },
+      "LifeAvg": {
+        "MAE": 4.196330237968926,
+        "valid_target_count": 68868,
+        "origin_count": 6130
+      }
+    },
+    "2": {
+      "Unseen": {
+        "MAE": 5.870295667369464,
+        "valid_target_count": 17405,
+        "origin_count": 1529
+      },
+      "Steady": {
+        "MAE": 3.568107019098978,
+        "valid_target_count": 17194,
+        "origin_count": 1538
+      },
+      "Join": {
+        "MAE": 3.604755515148747,
+        "valid_target_count": 17242,
+        "origin_count": 1532
+      },
+      "Fault": {
+        "MAE": 4.423883202982863,
+        "valid_target_count": 17017,
+        "origin_count": 1531
+      },
+      "LifeAvg": {
+        "MAE": 4.366760351150013,
+        "valid_target_count": 68858,
+        "origin_count": 6130
+      }
+    },
+    "3": {
+      "Unseen": {
+        "MAE": 5.9025332014910985,
+        "valid_target_count": 17404,
+        "origin_count": 1530
+      },
+      "Steady": {
+        "MAE": 3.8006879206584068,
+        "valid_target_count": 17203,
+        "origin_count": 1537
+      },
+      "Join": {
+        "MAE": 3.835387909952154,
+        "valid_target_count": 17226,
+        "origin_count": 1531
+      },
+      "Fault": {
+        "MAE": 4.513402678125454,
+        "valid_target_count": 17005,
+        "origin_count": 1532
+      },
+      "LifeAvg": {
+        "MAE": 4.513002927556778,
+        "valid_target_count": 68838,
+        "origin_count": 6130
+      }
+    },
+    "4": {
+      "Unseen": {
+        "MAE": 5.856903623946395,
+        "valid_target_count": 17394,
+        "origin_count": 1529
+      },
+      "Steady": {
+        "MAE": 4.038637476260152,
+        "valid_target_count": 17167,
+        "origin_count": 1539
+      },
+      "Join": {
+        "MAE": 4.092577022012158,
+        "valid_target_count": 17243,
+        "origin_count": 1532
+      },
+      "Fault": {
+        "MAE": 4.639140335688505,
+        "valid_target_count": 16994,
+        "origin_count": 1530
+      },
+      "LifeAvg": {
+        "MAE": 4.656814614476803,
+        "valid_target_count": 68798,
+        "origin_count": 6130
+      }
+    },
+    "5": {
+      "Unseen": {
+        "MAE": 5.928613196491545,
+        "valid_target_count": 17376,
+        "origin_count": 1529
+      },
+      "Steady": {
+        "MAE": 4.218902825010352,
+        "valid_target_count": 17101,
+        "origin_count": 1533
+      },
+      "Join": {
+        "MAE": 4.353275123710661,
+        "valid_target_count": 17287,
+        "origin_count": 1538
+      },
+      "Fault": {
+        "MAE": 4.841321001143739,
+        "valid_target_count": 17000,
+        "origin_count": 1530
+      },
+      "LifeAvg": {
+        "MAE": 4.835528036589074,
+        "valid_target_count": 68764,
+        "origin_count": 6130
+      }
+    },
+    "6": {
+      "Unseen": {
+        "MAE": 5.990670054781671,
+        "valid_target_count": 17396,
+        "origin_count": 1530
+      },
+      "Steady": {
+        "MAE": 4.462334544186933,
+        "valid_target_count": 17129,
+        "origin_count": 1536
+      },
+      "Join": {
+        "MAE": 4.645252915152154,
+        "valid_target_count": 17285,
+        "origin_count": 1536
+      },
+      "Fault": {
+        "MAE": 4.937509662548252,
+        "valid_target_count": 16984,
+        "origin_count": 1528
+      },
+      "LifeAvg": {
+        "MAE": 5.008941794167253,
+        "valid_target_count": 68794,
+        "origin_count": 6130
+      }
+    },
+    "7": {
+      "Unseen": {
+        "MAE": 6.092094954119499,
+        "valid_target_count": 17447,
+        "origin_count": 1535
+      },
+      "Steady": {
+        "MAE": 4.634220502683404,
+        "valid_target_count": 17149,
+        "origin_count": 1537
+      },
+      "Join": {
+        "MAE": 4.812339014233301,
+        "valid_target_count": 17274,
+        "origin_count": 1536
+      },
+      "Fault": {
+        "MAE": 5.079272509491282,
+        "valid_target_count": 16950,
+        "origin_count": 1522
+      },
+      "LifeAvg": {
+        "MAE": 5.154481745131872,
+        "valid_target_count": 68820,
+        "origin_count": 6130
+      }
+    },
+    "8": {
+      "Unseen": {
+        "MAE": 6.124488464173955,
+        "valid_target_count": 17473,
+        "origin_count": 1537
+      },
+      "Steady": {
+        "MAE": 4.763899202753196,
+        "valid_target_count": 17151,
+        "origin_count": 1535
+      },
+      "Join": {
+        "MAE": 4.986944409782913,
+        "valid_target_count": 17363,
+        "origin_count": 1541
+      },
+      "Fault": {
+        "MAE": 5.162474746070864,
+        "valid_target_count": 16923,
+        "origin_count": 1517
+      },
+      "LifeAvg": {
+        "MAE": 5.259451705695232,
+        "valid_target_count": 68910,
+        "origin_count": 6130
+      }
+    },
+    "9": {
+      "Unseen": {
+        "MAE": 6.171930451137698,
+        "valid_target_count": 17478,
+        "origin_count": 1535
+      },
+      "Steady": {
+        "MAE": 4.9561150114620345,
+        "valid_target_count": 17195,
+        "origin_count": 1538
+      },
+      "Join": {
+        "MAE": 5.073031757212161,
+        "valid_target_count": 17326,
+        "origin_count": 1536
+      },
+      "Fault": {
+        "MAE": 5.257051876721376,
+        "valid_target_count": 16954,
+        "origin_count": 1521
+      },
+      "LifeAvg": {
+        "MAE": 5.3645322741333175,
+        "valid_target_count": 68953,
+        "origin_count": 6130
+      }
+    },
+    "10": {
+      "Unseen": {
+        "MAE": 6.248560890852194,
+        "valid_target_count": 17525,
+        "origin_count": 1541
+      },
+      "Steady": {
+        "MAE": 5.118869367746918,
+        "valid_target_count": 17167,
+        "origin_count": 1536
+      },
+      "Join": {
+        "MAE": 5.2009190827117235,
+        "valid_target_count": 17279,
+        "origin_count": 1532
+      },
+      "Fault": {
+        "MAE": 5.253514130535759,
+        "valid_target_count": 16926,
+        "origin_count": 1521
+      },
+      "LifeAvg": {
+        "MAE": 5.455465867961649,
+        "valid_target_count": 68897,
+        "origin_count": 6130
+      }
+    },
+    "11": {
+      "Unseen": {
+        "MAE": 6.210515627239823,
+        "valid_target_count": 17504,
+        "origin_count": 1539
+      },
+      "Steady": {
+        "MAE": 5.229424097712419,
+        "valid_target_count": 17196,
+        "origin_count": 1538
+      },
+      "Join": {
+        "MAE": 5.30697928790077,
+        "valid_target_count": 17286,
+        "origin_count": 1534
+      },
+      "Fault": {
+        "MAE": 5.392479997685011,
+        "valid_target_count": 16874,
+        "origin_count": 1519
+      },
+      "LifeAvg": {
+        "MAE": 5.534849752634506,
+        "valid_target_count": 68860,
+        "origin_count": 6130
+      }
+    },
+    "12": {
+      "Unseen": {
+        "MAE": 6.26074532080931,
+        "valid_target_count": 17477,
+        "origin_count": 1542
+      },
+      "Steady": {
+        "MAE": 5.343929305411508,
+        "valid_target_count": 17140,
+        "origin_count": 1537
+      },
+      "Join": {
+        "MAE": 5.377686405412955,
+        "valid_target_count": 17298,
+        "origin_count": 1534
+      },
+      "Fault": {
+        "MAE": 5.448718408795442,
+        "valid_target_count": 16826,
+        "origin_count": 1517
+      },
+      "LifeAvg": {
+        "MAE": 5.607769860107304,
+        "valid_target_count": 68741,
+        "origin_count": 6130
+      }
+    },
+    "13": {
+      "Unseen": {
+        "MAE": 6.265819270546017,
+        "valid_target_count": 17427,
+        "origin_count": 1539
+      },
+      "Steady": {
+        "MAE": 5.43209751304445,
+        "valid_target_count": 17099,
+        "origin_count": 1534
+      },
+      "Join": {
+        "MAE": 5.401347774472723,
+        "valid_target_count": 17253,
+        "origin_count": 1531
+      },
+      "Fault": {
+        "MAE": 5.501841704883699,
+        "valid_target_count": 16875,
+        "origin_count": 1520
+      },
+      "LifeAvg": {
+        "MAE": 5.650276565736722,
+        "valid_target_count": 68654,
+        "origin_count": 6124
+      }
+    },
+    "14": {
+      "Unseen": {
+        "MAE": 6.320113093097446,
+        "valid_target_count": 17490,
+        "origin_count": 1540
+      },
+      "Steady": {
+        "MAE": 5.461056782146358,
+        "valid_target_count": 17054,
+        "origin_count": 1529
+      },
+      "Join": {
+        "MAE": 5.527447024191756,
+        "valid_target_count": 17244,
+        "origin_count": 1530
+      },
+      "Fault": {
+        "MAE": 5.604938386127475,
+        "valid_target_count": 16886,
+        "origin_count": 1519
+      },
+      "LifeAvg": {
+        "MAE": 5.728388821390759,
+        "valid_target_count": 68674,
+        "origin_count": 6118
+      }
+    },
+    "15": {
+      "Unseen": {
+        "MAE": 6.33056105728989,
+        "valid_target_count": 17527,
+        "origin_count": 1540
+      },
+      "Steady": {
+        "MAE": 5.575283527445932,
+        "valid_target_count": 17022,
+        "origin_count": 1527
+      },
+      "Join": {
+        "MAE": 5.536163239307712,
+        "valid_target_count": 17190,
+        "origin_count": 1527
+      },
+      "Fault": {
+        "MAE": 5.703889219771202,
+        "valid_target_count": 16864,
+        "origin_count": 1518
+      },
+      "LifeAvg": {
+        "MAE": 5.786474260953684,
+        "valid_target_count": 68603,
+        "origin_count": 6112
+      }
+    },
+    "16": {
+      "Unseen": {
+        "MAE": 6.33264873738658,
+        "valid_target_count": 17489,
+        "origin_count": 1538
+      },
+      "Steady": {
+        "MAE": 5.621353054161593,
+        "valid_target_count": 16990,
+        "origin_count": 1522
+      },
+      "Join": {
+        "MAE": 5.606683987972154,
+        "valid_target_count": 17220,
+        "origin_count": 1527
+      },
+      "Fault": {
+        "MAE": 5.745208918384009,
+        "valid_target_count": 16873,
+        "origin_count": 1519
+      },
+      "LifeAvg": {
+        "MAE": 5.826473674476084,
+        "valid_target_count": 68572,
+        "origin_count": 6106
+      }
+    },
+    "17": {
+      "Unseen": {
+        "MAE": 6.346705568195749,
+        "valid_target_count": 17523,
+        "origin_count": 1542
+      },
+      "Steady": {
+        "MAE": 5.743245277918193,
+        "valid_target_count": 16928,
+        "origin_count": 1519
+      },
+      "Join": {
+        "MAE": 5.622307632911901,
+        "valid_target_count": 17177,
+        "origin_count": 1522
+      },
+      "Fault": {
+        "MAE": 5.8469419609721145,
+        "valid_target_count": 16869,
+        "origin_count": 1518
+      },
+      "LifeAvg": {
+        "MAE": 5.88980010999949,
+        "valid_target_count": 68497,
+        "origin_count": 6101
+      }
+    },
+    "18": {
+      "Unseen": {
+        "MAE": 6.313643707354569,
+        "valid_target_count": 17531,
+        "origin_count": 1541
+      },
+      "Steady": {
+        "MAE": 5.763000853650505,
+        "valid_target_count": 16908,
+        "origin_count": 1518
+      },
+      "Join": {
+        "MAE": 5.642866957255147,
+        "valid_target_count": 17122,
+        "origin_count": 1518
+      },
+      "Fault": {
+        "MAE": 5.848144352890433,
+        "valid_target_count": 16863,
+        "origin_count": 1519
+      },
+      "LifeAvg": {
+        "MAE": 5.891913967787663,
+        "valid_target_count": 68424,
+        "origin_count": 6096
+      }
+    },
+    "19": {
+      "Unseen": {
+        "MAE": 6.306209165940997,
+        "valid_target_count": 17495,
+        "origin_count": 1537
+      },
+      "Steady": {
+        "MAE": 5.8341883328581305,
+        "valid_target_count": 16899,
+        "origin_count": 1518
+      },
+      "Join": {
+        "MAE": 5.6974577714029735,
+        "valid_target_count": 17131,
+        "origin_count": 1517
+      },
+      "Fault": {
+        "MAE": 5.877784025871665,
+        "valid_target_count": 16893,
+        "origin_count": 1519
+      },
+      "LifeAvg": {
+        "MAE": 5.928909824018442,
+        "valid_target_count": 68418,
+        "origin_count": 6091
+      }
+    },
+    "20": {
+      "Unseen": {
+        "MAE": 6.303771709346836,
+        "valid_target_count": 17484,
+        "origin_count": 1537
+      },
+      "Steady": {
+        "MAE": 5.97350280112583,
+        "valid_target_count": 16939,
+        "origin_count": 1522
+      },
+      "Join": {
+        "MAE": 5.67963584682554,
+        "valid_target_count": 17062,
+        "origin_count": 1512
+      },
+      "Fault": {
+        "MAE": 5.869740808350944,
+        "valid_target_count": 16837,
+        "origin_count": 1515
+      },
+      "LifeAvg": {
+        "MAE": 5.956662791412287,
+        "valid_target_count": 68322,
+        "origin_count": 6086
+      }
+    },
+    "21": {
+      "Unseen": {
+        "MAE": 6.30677635061555,
+        "valid_target_count": 17469,
+        "origin_count": 1536
+      },
+      "Steady": {
+        "MAE": 5.974148015091158,
+        "valid_target_count": 16906,
+        "origin_count": 1519
+      },
+      "Join": {
+        "MAE": 5.698532020248002,
+        "valid_target_count": 17050,
+        "origin_count": 1512
+      },
+      "Fault": {
+        "MAE": 5.872906138042822,
+        "valid_target_count": 16822,
+        "origin_count": 1514
+      },
+      "LifeAvg": {
+        "MAE": 5.963090630999383,
+        "valid_target_count": 68247,
+        "origin_count": 6081
+      }
+    },
+    "22": {
+      "Unseen": {
+        "MAE": 6.27397614934103,
+        "valid_target_count": 17422,
+        "origin_count": 1533
+      },
+      "Steady": {
+        "MAE": 6.027196605697388,
+        "valid_target_count": 16941,
+        "origin_count": 1519
+      },
+      "Join": {
+        "MAE": 5.728592512575276,
+        "valid_target_count": 17033,
+        "origin_count": 1512
+      },
+      "Fault": {
+        "MAE": 5.860867357590571,
+        "valid_target_count": 16793,
+        "origin_count": 1512
+      },
+      "LifeAvg": {
+        "MAE": 5.972658156301066,
+        "valid_target_count": 68189,
+        "origin_count": 6076
+      }
+    },
+    "23": {
+      "Unseen": {
+        "MAE": 6.306275793410688,
+        "valid_target_count": 17420,
+        "origin_count": 1533
+      },
+      "Steady": {
+        "MAE": 6.101911930088295,
+        "valid_target_count": 16906,
+        "origin_count": 1517
+      },
+      "Join": {
+        "MAE": 5.802994147990159,
+        "valid_target_count": 17030,
+        "origin_count": 1510
+      },
+      "Fault": {
+        "MAE": 5.927210030927147,
+        "valid_target_count": 16791,
+        "origin_count": 1511
+      },
+      "LifeAvg": {
+        "MAE": 6.034597975604072,
+        "valid_target_count": 68147,
+        "origin_count": 6071
+      }
+    },
+    "24": {
+      "Unseen": {
+        "MAE": 6.287222274839839,
+        "valid_target_count": 17376,
+        "origin_count": 1531
+      },
+      "Steady": {
+        "MAE": 6.088674238882583,
+        "valid_target_count": 16936,
+        "origin_count": 1519
+      },
+      "Join": {
+        "MAE": 5.865290967688979,
+        "valid_target_count": 17012,
+        "origin_count": 1506
+      },
+      "Fault": {
+        "MAE": 5.989548291160298,
+        "valid_target_count": 16785,
+        "origin_count": 1510
+      },
+      "LifeAvg": {
+        "MAE": 6.057683943142925,
+        "valid_target_count": 68109,
+        "origin_count": 6066
+      }
+    },
+    "25": {
+      "Unseen": {
+        "MAE": 6.267578320574018,
+        "valid_target_count": 17357,
+        "origin_count": 1529
+      },
+      "Steady": {
+        "MAE": 6.092818433329746,
+        "valid_target_count": 16957,
+        "origin_count": 1518
+      },
+      "Join": {
+        "MAE": 5.876923744010283,
+        "valid_target_count": 17012,
+        "origin_count": 1508
+      },
+      "Fault": {
+        "MAE": 5.972763451679498,
+        "valid_target_count": 16760,
+        "origin_count": 1506
+      },
+      "LifeAvg": {
+        "MAE": 6.0525209873983865,
+        "valid_target_count": 68086,
+        "origin_count": 6061
+      }
+    },
+    "26": {
+      "Unseen": {
+        "MAE": 6.224273032107226,
+        "valid_target_count": 17316,
+        "origin_count": 1525
+      },
+      "Steady": {
+        "MAE": 6.062466348097675,
+        "valid_target_count": 16965,
+        "origin_count": 1517
+      },
+      "Join": {
+        "MAE": 5.907975908317312,
+        "valid_target_count": 16979,
+        "origin_count": 1507
+      },
+      "Fault": {
+        "MAE": 5.970941853062576,
+        "valid_target_count": 16783,
+        "origin_count": 1507
+      },
+      "LifeAvg": {
+        "MAE": 6.041414285396197,
+        "valid_target_count": 68043,
+        "origin_count": 6056
+      }
+    },
+    "27": {
+      "Unseen": {
+        "MAE": 6.260656116192222,
+        "valid_target_count": 17293,
+        "origin_count": 1523
+      },
+      "Steady": {
+        "MAE": 6.12424330624297,
+        "valid_target_count": 16953,
+        "origin_count": 1516
+      },
+      "Join": {
+        "MAE": 5.865561276162436,
+        "valid_target_count": 16950,
+        "origin_count": 1506
+      },
+      "Fault": {
+        "MAE": 5.961736582571003,
+        "valid_target_count": 16748,
+        "origin_count": 1506
+      },
+      "LifeAvg": {
+        "MAE": 6.053049320292158,
+        "valid_target_count": 67944,
+        "origin_count": 6051
+      }
+    },
+    "28": {
+      "Unseen": {
+        "MAE": 6.271974018911215,
+        "valid_target_count": 17288,
+        "origin_count": 1520
+      },
+      "Steady": {
+        "MAE": 6.122087974593405,
+        "valid_target_count": 16910,
+        "origin_count": 1512
+      },
+      "Join": {
+        "MAE": 5.889247663369737,
+        "valid_target_count": 16974,
+        "origin_count": 1507
+      },
+      "Fault": {
+        "MAE": 6.031154433017416,
+        "valid_target_count": 16763,
+        "origin_count": 1507
+      },
+      "LifeAvg": {
+        "MAE": 6.078616022472944,
+        "valid_target_count": 67935,
+        "origin_count": 6046
+      }
+    },
+    "29": {
+      "Unseen": {
+        "MAE": 6.300420634827781,
+        "valid_target_count": 17251,
+        "origin_count": 1518
+      },
+      "Steady": {
+        "MAE": 6.1684041872558515,
+        "valid_target_count": 16930,
+        "origin_count": 1513
+      },
+      "Join": {
+        "MAE": 5.86347461802394,
+        "valid_target_count": 16930,
+        "origin_count": 1504
+      },
+      "Fault": {
+        "MAE": 6.020490384933308,
+        "valid_target_count": 16750,
+        "origin_count": 1506
+      },
+      "LifeAvg": {
+        "MAE": 6.08819745626022,
+        "valid_target_count": 67861,
+        "origin_count": 6041
+      }
+    },
+    "30": {
+      "Unseen": {
+        "MAE": 6.303764501730803,
+        "valid_target_count": 17166,
+        "origin_count": 1511
+      },
+      "Steady": {
+        "MAE": 6.145696082757234,
+        "valid_target_count": 16923,
+        "origin_count": 1513
+      },
+      "Join": {
+        "MAE": 5.859409704489349,
+        "valid_target_count": 16934,
+        "origin_count": 1503
+      },
+      "Fault": {
+        "MAE": 6.060814774779377,
+        "valid_target_count": 16757,
+        "origin_count": 1509
+      },
+      "LifeAvg": {
+        "MAE": 6.0924212659391905,
+        "valid_target_count": 67780,
+        "origin_count": 6036
+      }
+    },
+    "31": {
+      "Unseen": {
+        "MAE": 6.308020645718252,
+        "valid_target_count": 17127,
+        "origin_count": 1510
+      },
+      "Steady": {
+        "MAE": 6.142332254016693,
+        "valid_target_count": 16896,
+        "origin_count": 1510
+      },
+      "Join": {
+        "MAE": 5.894082540336761,
+        "valid_target_count": 16923,
+        "origin_count": 1502
+      },
+      "Fault": {
+        "MAE": 6.031566162623558,
+        "valid_target_count": 16747,
+        "origin_count": 1509
+      },
+      "LifeAvg": {
+        "MAE": 6.094000400673816,
+        "valid_target_count": 67693,
+        "origin_count": 6031
+      }
+    },
+    "32": {
+      "Unseen": {
+        "MAE": 6.298927822449922,
+        "valid_target_count": 17110,
+        "origin_count": 1509
+      },
+      "Steady": {
+        "MAE": 6.142879747682974,
+        "valid_target_count": 16884,
+        "origin_count": 1511
+      },
+      "Join": {
+        "MAE": 5.904751419726806,
+        "valid_target_count": 16873,
+        "origin_count": 1498
+      },
+      "Fault": {
+        "MAE": 5.9932691007117675,
+        "valid_target_count": 16743,
+        "origin_count": 1508
+      },
+      "LifeAvg": {
+        "MAE": 6.084957022642867,
+        "valid_target_count": 67610,
+        "origin_count": 6026
+      }
+    },
+    "33": {
+      "Unseen": {
+        "MAE": 6.3183998584991174,
+        "valid_target_count": 17133,
+        "origin_count": 1508
+      },
+      "Steady": {
+        "MAE": 6.169452526412816,
+        "valid_target_count": 16896,
+        "origin_count": 1512
+      },
+      "Join": {
+        "MAE": 5.868265611219091,
+        "valid_target_count": 16848,
+        "origin_count": 1497
+      },
+      "Fault": {
+        "MAE": 6.055836408938849,
+        "valid_target_count": 16716,
+        "origin_count": 1505
+      },
+      "LifeAvg": {
+        "MAE": 6.102988601267469,
+        "valid_target_count": 67593,
+        "origin_count": 6022
+      }
+    },
+    "34": {
+      "Unseen": {
+        "MAE": 6.2975907012125125,
+        "valid_target_count": 17114,
+        "origin_count": 1506
+      },
+      "Steady": {
+        "MAE": 6.16689425115554,
+        "valid_target_count": 16925,
+        "origin_count": 1513
+      },
+      "Join": {
+        "MAE": 5.874548469363945,
+        "valid_target_count": 16874,
+        "origin_count": 1500
+      },
+      "Fault": {
+        "MAE": 6.037367177772873,
+        "valid_target_count": 16668,
+        "origin_count": 1500
+      },
+      "LifeAvg": {
+        "MAE": 6.094100149876217,
+        "valid_target_count": 67581,
+        "origin_count": 6019
+      }
+    },
+    "35": {
+      "Unseen": {
+        "MAE": 6.290283463967004,
+        "valid_target_count": 17059,
+        "origin_count": 1503
+      },
+      "Steady": {
+        "MAE": 6.205884158943705,
+        "valid_target_count": 16898,
+        "origin_count": 1510
+      },
+      "Join": {
+        "MAE": 5.87147323472864,
+        "valid_target_count": 16933,
+        "origin_count": 1504
+      },
+      "Fault": {
+        "MAE": 6.0295767775616556,
+        "valid_target_count": 16669,
+        "origin_count": 1499
+      },
+      "LifeAvg": {
+        "MAE": 6.099304408800251,
+        "valid_target_count": 67559,
+        "origin_count": 6016
+      }
+    },
+    "36": {
+      "Unseen": {
+        "MAE": 6.261997602988915,
+        "valid_target_count": 17000,
+        "origin_count": 1496
+      },
+      "Steady": {
+        "MAE": 6.17141452129708,
+        "valid_target_count": 16888,
+        "origin_count": 1510
+      },
+      "Join": {
+        "MAE": 5.967545232282462,
+        "valid_target_count": 16969,
+        "origin_count": 1506
+      },
+      "Fault": {
+        "MAE": 6.082788206444327,
+        "valid_target_count": 16670,
+        "origin_count": 1501
+      },
+      "LifeAvg": {
+        "MAE": 6.1209363907531955,
+        "valid_target_count": 67527,
+        "origin_count": 6013
+      }
+    },
+    "37": {
+      "Unseen": {
+        "MAE": 6.273540745961958,
+        "valid_target_count": 16963,
+        "origin_count": 1494
+      },
+      "Steady": {
+        "MAE": 6.160446901213982,
+        "valid_target_count": 16940,
+        "origin_count": 1512
+      },
+      "Join": {
+        "MAE": 5.950871724250541,
+        "valid_target_count": 16979,
+        "origin_count": 1503
+      },
+      "Fault": {
+        "MAE": 6.163771854206334,
+        "valid_target_count": 16666,
+        "origin_count": 1501
+      },
+      "LifeAvg": {
+        "MAE": 6.1371578064082035,
+        "valid_target_count": 67548,
+        "origin_count": 6010
+      }
+    },
+    "38": {
+      "Unseen": {
+        "MAE": 6.276058965302872,
+        "valid_target_count": 16941,
+        "origin_count": 1493
+      },
+      "Steady": {
+        "MAE": 6.238085717539951,
+        "valid_target_count": 16926,
+        "origin_count": 1511
+      },
+      "Join": {
+        "MAE": 5.956494619237371,
+        "valid_target_count": 16965,
+        "origin_count": 1501
+      },
+      "Fault": {
+        "MAE": 6.151835894128069,
+        "valid_target_count": 16656,
+        "origin_count": 1502
+      },
+      "LifeAvg": {
+        "MAE": 6.155618799052066,
+        "valid_target_count": 67488,
+        "origin_count": 6007
+      }
+    },
+    "39": {
+      "Unseen": {
+        "MAE": 6.295959065609728,
+        "valid_target_count": 16940,
+        "origin_count": 1493
+      },
+      "Steady": {
+        "MAE": 6.212162956264776,
+        "valid_target_count": 16902,
+        "origin_count": 1508
+      },
+      "Join": {
+        "MAE": 5.969078202897986,
+        "valid_target_count": 16984,
+        "origin_count": 1503
+      },
+      "Fault": {
+        "MAE": 6.192531382673926,
+        "valid_target_count": 16630,
+        "origin_count": 1500
+      },
+      "LifeAvg": {
+        "MAE": 6.167432901861604,
+        "valid_target_count": 67456,
+        "origin_count": 6004
+      }
+    },
+    "40": {
+      "Unseen": {
+        "MAE": 6.308701522638689,
+        "valid_target_count": 16963,
+        "origin_count": 1496
+      },
+      "Steady": {
+        "MAE": 6.1272645981590035,
+        "valid_target_count": 16923,
+        "origin_count": 1509
+      },
+      "Join": {
+        "MAE": 5.998364813538267,
+        "valid_target_count": 16938,
+        "origin_count": 1500
+      },
+      "Fault": {
+        "MAE": 6.17168841364823,
+        "valid_target_count": 16571,
+        "origin_count": 1496
+      },
+      "LifeAvg": {
+        "MAE": 6.151504836996048,
+        "valid_target_count": 67395,
+        "origin_count": 6001
+      }
+    },
+    "41": {
+      "Unseen": {
+        "MAE": 6.345679016431257,
+        "valid_target_count": 16979,
+        "origin_count": 1497
+      },
+      "Steady": {
+        "MAE": 6.153498925100406,
+        "valid_target_count": 16894,
+        "origin_count": 1506
+      },
+      "Join": {
+        "MAE": 5.990725670026539,
+        "valid_target_count": 16894,
+        "origin_count": 1499
+      },
+      "Fault": {
+        "MAE": 6.187474205834022,
+        "valid_target_count": 16556,
+        "origin_count": 1496
+      },
+      "LifeAvg": {
+        "MAE": 6.169344454348056,
+        "valid_target_count": 67323,
+        "origin_count": 5998
+      }
+    },
+    "42": {
+      "Unseen": {
+        "MAE": 6.344508873139319,
+        "valid_target_count": 17014,
+        "origin_count": 1500
+      },
+      "Steady": {
+        "MAE": 6.1360782200532205,
+        "valid_target_count": 16900,
+        "origin_count": 1507
+      },
+      "Join": {
+        "MAE": 5.975617655714569,
+        "valid_target_count": 16892,
+        "origin_count": 1497
+      },
+      "Fault": {
+        "MAE": 6.1657502933807145,
+        "valid_target_count": 16500,
+        "origin_count": 1491
+      },
+      "LifeAvg": {
+        "MAE": 6.155488760571956,
+        "valid_target_count": 67306,
+        "origin_count": 5995
+      }
+    },
+    "43": {
+      "Unseen": {
+        "MAE": 6.378095567041599,
+        "valid_target_count": 16966,
+        "origin_count": 1495
+      },
+      "Steady": {
+        "MAE": 6.129619299901953,
+        "valid_target_count": 16907,
+        "origin_count": 1505
+      },
+      "Join": {
+        "MAE": 5.978160551527012,
+        "valid_target_count": 16938,
+        "origin_count": 1500
+      },
+      "Fault": {
+        "MAE": 6.250135569304309,
+        "valid_target_count": 16539,
+        "origin_count": 1492
+      },
+      "LifeAvg": {
+        "MAE": 6.184002746943718,
+        "valid_target_count": 67350,
+        "origin_count": 5992
+      }
+    },
+    "44": {
+      "Unseen": {
+        "MAE": 6.4000587063463925,
+        "valid_target_count": 16970,
+        "origin_count": 1494
+      },
+      "Steady": {
+        "MAE": 6.121639347698078,
+        "valid_target_count": 16923,
+        "origin_count": 1507
+      },
+      "Join": {
+        "MAE": 5.953610212361405,
+        "valid_target_count": 16894,
+        "origin_count": 1498
+      },
+      "Fault": {
+        "MAE": 6.261793787047838,
+        "valid_target_count": 16503,
+        "origin_count": 1490
+      },
+      "LifeAvg": {
+        "MAE": 6.184275513363429,
+        "valid_target_count": 67290,
+        "origin_count": 5989
+      }
+    },
+    "45": {
+      "Unseen": {
+        "MAE": 6.4406067293889775,
+        "valid_target_count": 17034,
+        "origin_count": 1498
+      },
+      "Steady": {
+        "MAE": 6.13361466876738,
+        "valid_target_count": 16885,
+        "origin_count": 1506
+      },
+      "Join": {
+        "MAE": 5.94284929068287,
+        "valid_target_count": 16845,
+        "origin_count": 1495
+      },
+      "Fault": {
+        "MAE": 6.202888198506035,
+        "valid_target_count": 16472,
+        "origin_count": 1487
+      },
+      "LifeAvg": {
+        "MAE": 6.179989721836315,
+        "valid_target_count": 67236,
+        "origin_count": 5986
+      }
+    },
+    "46": {
+      "Unseen": {
+        "MAE": 6.458614729190177,
+        "valid_target_count": 17013,
+        "origin_count": 1498
+      },
+      "Steady": {
+        "MAE": 6.10458114670179,
+        "valid_target_count": 16812,
+        "origin_count": 1501
+      },
+      "Join": {
+        "MAE": 5.918058226999771,
+        "valid_target_count": 16854,
+        "origin_count": 1497
+      },
+      "Fault": {
+        "MAE": 6.2961470137796205,
+        "valid_target_count": 16487,
+        "origin_count": 1487
+      },
+      "LifeAvg": {
+        "MAE": 6.19435027916784,
+        "valid_target_count": 67166,
+        "origin_count": 5983
+      }
+    },
+    "47": {
+      "Unseen": {
+        "MAE": 6.453875855522839,
+        "valid_target_count": 17010,
+        "origin_count": 1498
+      },
+      "Steady": {
+        "MAE": 6.10296760099714,
+        "valid_target_count": 16788,
+        "origin_count": 1500
+      },
+      "Join": {
+        "MAE": 5.980491890288055,
+        "valid_target_count": 16863,
+        "origin_count": 1498
+      },
+      "Fault": {
+        "MAE": 6.251673501332864,
+        "valid_target_count": 16468,
+        "origin_count": 1484
+      },
+      "LifeAvg": {
+        "MAE": 6.197252212035224,
+        "valid_target_count": 67129,
+        "origin_count": 5980
+      }
+    },
+    "48": {
+      "Unseen": {
+        "MAE": 6.459029407182313,
+        "valid_target_count": 17002,
+        "origin_count": 1498
+      },
+      "Steady": {
+        "MAE": 6.123288108450528,
+        "valid_target_count": 16778,
+        "origin_count": 1498
+      },
+      "Join": {
+        "MAE": 5.958955690586009,
+        "valid_target_count": 16872,
+        "origin_count": 1501
+      },
+      "Fault": {
+        "MAE": 6.29976827127678,
+        "valid_target_count": 16432,
+        "origin_count": 1480
+      },
+      "LifeAvg": {
+        "MAE": 6.210260369373907,
+        "valid_target_count": 67084,
+        "origin_count": 5977
+      }
+    }
+  },
+  "samples": 6342,
+  "model": "MoGERNN",
+  "seed": 32,
+  "validation_replay_delta": 0.0,
+  "plan_sha256": "cf13502e6f04501a6c470b5d63faf64cf49818746ad0d2e52a7936d5a1f631f1",
+  "checkpoint_sha256": "9e3956b1a4411dc6317085476c2e36acdef0de6faeebf4cb2658e2bcb68ef6ea",
+  "test_exposure_hash": "d1739f4ff7dfa0f155f3acc54b6c4216ecd954c531956bbdbf84eabefc54ff12",
+  "origins_sha256": "64c546b09f623278317af76352424a0ea06ae6d3a137f9d274957c06800c3551",
+  "schedule_sha256": "43e9434c54bab1ab43ff35203b2c238baa309e62ed88ad479fb9eef4d258363b",
+  "input_target_hashes": {
+    "base_visible_input": "70386c65821f1a920aaf2d328f1f25df625b99b0436b6cf250501e9ae800e4c0",
+    "input_available_mask": "7ad3c7107b76ce2850d251285315d39feda5a7d2df8cf30959f1b99aadd029f9",
+    "lifecycle_context": "c890710c6dd33328011bba310873465ec6e1d5ac2ad207ea2ebfa8c8b1dce842",
+    "target_12": "562b63b65c5abb7804c2b188273713eb5f8ad5e0709f87f7edc4702072ec1feb",
+    "loss_mask_12": "ed9a0229d7f949be897371f125836fb46340bf03346dd2e473bda97cf05f1783",
+    "target_24": "6555b15f80c9a6666647b0de101184048a69f3996601d1599927eebe6570e864",
+    "loss_mask_24": "778a03712ad3f2ece28640ed48b629ba035da5392171ccdf49136c4e2c8be0c5",
+    "target_48": "8d7e4038e6dee60c698e640c537d0b61007354ce76f66ff7984fb79209e303b0",
+    "loss_mask_48": "8f1924f257c0ee50cdb2a552570c9407f6949ccc6534506a55d0f5b28009f11b"
+  }
+}

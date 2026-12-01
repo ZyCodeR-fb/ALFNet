@@ -39,13 +39,16 @@ class V4LifecycleDataset(Dataset):
 
     def __init__(self, context, payload_path, input_len=12, pred_len=12,
                  seed=32, epoch=0, split_fractions=SPLIT_FRACTIONS, scaler=None,
-                 freq="min", validation_seed=12026, slide_step=1):
+                 freq="min", validation_seed=12026, slide_step=1, paired_horizons=None):
         if context is None:
             raise ContextRefused(
                 "v4 requires a RuntimeDataContext; it is not inferred from the "
                 "payload and never falls back to the v3 loader")
         self.context = context
         self.input_len, self.pred_len = int(input_len), int(pred_len)
+        self.paired_horizons = tuple(paired_horizons or (self.pred_len,))
+        if min(self.paired_horizons) <= 0 or self.pred_len not in self.paired_horizons:
+            raise ContextRefused("paired horizons must be positive and include pred_len")
         self.slide_step = int(slide_step)
         if self.input_len <= 0 or self.pred_len <= 0:
             raise ContextRefused("input_len and pred_len must be positive")
@@ -127,11 +130,14 @@ class V4LifecycleDataset(Dataset):
     def _build_origins(self):
         """Window starts whose guard reads only in-scope nodes."""
         start, end = self.boundaries[self.context.phase]
-        span = self.input_len + self.pred_len
+        # Intersection of the legal starts: the longest target has to fit in
+        # the split, and even the shortest window must pass the natural guard.
+        span = self.input_len + max(self.paired_horizons)
+        guard_span = self.input_len + min(self.paired_horizons)
         scope = self.context.signal_scope
         origins = []
         for origin in range(start, end - span + 1, self.slide_step):
-            window = self.natural[origin:origin + span][:, scope]
+            window = self.natural[origin:origin + guard_span][:, scope]
             # A window is usable if the in-scope nodes carry any measurement at
             # all. Out-of-scope columns are not consulted, so their values and
             # their missingness cannot move which origins exist.

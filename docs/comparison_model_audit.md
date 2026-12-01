@@ -1,5 +1,16 @@
 # Comparison-model source and v4 adaptation audit
 
+## 2026-11-26 METR-LA long-horizon supplement
+
+PatchSTG uses one twelve-step temporal patch at all three horizons. Its final
+1×1 convolution has 160 input channels, H output channels and one bias per
+output, giving 1,932 / 3,864 / 7,728 projection parameters for H=12/24/48.
+MoGERNN, Merlin (both teacher and student), STBP and STGCN use their existing
+horizon settings. All six seed-32 twelve-step checkpoints loaded strictly.
+The modified ALFNet and PatchSTG produced identical twelve-step predictions
+to the base revision on four validation examples spanning all scenarios.
+[Compatibility checks](../artifacts/experiments/metrla_horizons_seed32_20261126/4c9c2fd39c3473df6ef2acdf06361c02c9459ad4bde035b48aed2beb94599099/h12_compatibility.json)
+
 ## 2026-11-05: two 2026 extension baselines (MCPST-FSL, MetaDG)
 
 Task `T-20261103-extension-experiments` (second batch). Same rules as the

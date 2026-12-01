@@ -2,6 +2,32 @@
 
 任务说明：[PROMPT_ARS_PAPER_CN.md](../../../../paper/writing_20261020/PROMPT_ARS_PAPER_CN.md)。用 ARS（academic-research-skills 3.23.1）补写方法、摘要、结论 → NeurIPS LaTeX → 模拟评审 → 修改。实验已冻结；不训练、不评估、不访问测试集、不改模型/配置/权重/结果；不 commit/push。
 
+## “延长预测时域”文字改写 · 2026-12-01（Claude）
+
+- **已完成**：按作者意见改写4.2节“延长预测时域”三段、图3图注与附录A.6的说明段和分析段。开头的问题与后文的比较对应，并写明五个基线的名称、各时域的模型分别训练、6,342个公共预测起点、起点之后的信息不输入模型。Codex 的开头建议部分采纳，逐条判定见 [changelog](../../../../paper/latex_neurips_20261020/notes/V6_CHANGELOG_CN.md) 当日条目。新增写作规则 R33、R34。
+- **校验**：改前确认 `sections/` 与 md 的生成结果一致；重新生成后只有 introduction、experiments、appendix 有预期改动。`make_appendix.py --horizons-only --check` 通过。XeLaTeX 编译通过，目视检查第10页与附录A.6。[编译稿](../../../../paper/latex_neurips_20261020/build/main_20261201_horizon.pdf)
+- **补表**：作者同意后新增表A10（分场景，由 `make_appendix.py --horizons-only` 从同一冻结 csv 生成），表A9 与表A10 中 ALFNet 第一38/45格，其余均为第二。曾加入分阶段的表A11，作者随后决定删除（附录表太多、四小时分阶段结果不好看），依赖它的句子已改为表A10可核对的数字。`--check` 通过，XeLaTeX 编译30页，无错误、警告或 Overfull，表A9、A10在第27页。未评估、未提交。
+
+## 引言与3.1节按导师意见重写（TII）· 2026-12-01（Claude）
+
+- **工作区**：`paper/final`，HEAD `b5bb87d`，含大量未提交改动（均保留）。开工时 `sections/*.tex` 为 11-29 22:07 的未登记“TII 引言”版本，与 md 不一致，且引用 bib 中不存在的两个键；md、bib、`md_to_tex.py`、changelog、写作规则与本文件在 12-01 20:43 均为不含该改写的状态。重新生成前完整备份到 [snapshot](../../../../paper/latex_neurips_20261020/drafts/snapshot_sections_tii_intro_20261129/README_CN.md)，本轮以 md 为源头。
+- **已完成**：md 第1节重写（场景—任务—问题—缺口—主张—方法—验证；以重训比较方法的此消彼长为依据提出两个新挑战，模块与挑战一一对应）；3.1节精简为路网、交通信号、问题定义三段，唯一公式 $\hat{\mathbf{Y}}=f_\theta(\mathcal{X},\mathcal{G})$；OS 表示移到3.2节开头为式(2)，式(3)–(12)编号不变；同步图2图注、4.1、4.4、4.6与结论。新增写作规则 R31、R32。逐条说明见 [changelog](../../../../paper/latex_neurips_20261020/notes/V6_CHANGELOG_CN.md) 2026-12-01 条目。
+- **校验**：`_scripts/check_intro_baseline_tradeoff.py` 从冻结三种子结果重算引言新数字并通过断言；`md_to_tex.py` 重新生成，相对改前 md 的生成结果只有 introduction/method/experiments/conclusion 的预期改动；XeLaTeX 编译29页，无错误、警告、Overfull 或未定义引用，目视检查第3、5、6页。[编译稿](../../../../paper/latex_neurips_20261020/build/main_20261201.pdf)。`make_tables.py --check` 未运行：表格未改，且其内部计划哈希检查因工作区中 `args.py` 已改动而失败（与本轮无关）。
+- **待作者/导师确认**：新挑战的表述；是否让 Codex 画动机图（各方法误差随接入/失效步数的曲线）；TA-ANP 与 PeMS 检测器诊断两条引用：作者 2026-12-01 决定暂不加入。未训练、未评估、未访问测试集、未提交。
+
+## 附录A.6与 Codex 写作交接 · 2026-11-29
+
+- **已核实** METR-LA 种子32，四小时全窗口，Cold 和 Unseen 的 MAE 最低基线都是 MoGERNN。ALFNet 的 MAE 分别为4.759和5.230 mph，MoGERNN 分别为5.706和6.251 mph。降幅以未舍入数值计算。[逐项结果](../../../../paper/latex_neurips_20261020/results_horizons_20261128/full_window.csv)
+- **已完成** A.6 用这两种观测条件回应图1，并在4.2–4.6节和结论中复查了同类表述。新增写作规则 R30。Claude 不可用期间，Codex 从项目入口读取 Claude 的规则及共享任务记忆。[写作规则](../../../../paper/latex_neurips_20261020/notes/WRITING_RULES_CN.md) · [Codex 接手约定](../../CODEX.md)
+- **校验** 在 `paper/final` 的 `b5bb87d` 工作区用 ReaCH 核对冻结数据，运行 `make_appendix.py --horizons-only --check`、`md_to_tex.py` 和 XeLaTeX。整稿28页，表A9及相邻结果段在第26页。[修订稿 PDF](../../../../paper/latex_neurips_20261020/build/main_20261129.pdf)
+
+## METR-LA 长时域结果入稿 · 2026-11-28，11-29 复核
+
+- **已核实** 工作区为 `paper/final`，基于 `b5bb87d`。六种方法在种子32、相同的一小时历史和6,342个配对测试起点上比较。九项全窗口 LifeAvg 均由 ALFNet 领先。两个新增时域全口径分别为29/33和18/33格严格第一。[冻结结果与适用范围](../../../../paper/latex_neurips_20261020/results_horizons_20261128/TEST_CN.md)
+- **已完成** 4.2节图3展示48个提前量与四类场景的净贡献，引言对应图1的 B、D 两种观测历史。附录A.6表A9列出六种方法在三个时域的 MAE、RMSE 和 MAPE。Markdown 使用 `imgs/horizon_forecast.png`，LaTeX 使用可选择文字的 `figures/horizon_forecast.pdf`。[编辑源](../../../../paper/latex_neurips_20261020/drafts/manuscript_v6_cn.md) · [作图程序](../../../../paper/latex_neurips_20261020/results_horizons_20261128/plot_horizon_figure.py)
+- **校验** 用 ReaCH 环境执行 `make_appendix.py --horizons-only --check`、`md_to_tex.py` 和 XeLaTeX 编译。表A9的54个数及18个排名标记已逐项核对。图3的面板对齐、PDF 文字及标注碰撞检查均通过。生成稿共28页，图3在第10页，表A9与A.6说明同在第26页。[整稿 PDF](../../../../paper/latex_neurips_20261020/build/main_20261128.pdf)
+- **待验证的假设** 长时域下相同的场景差异是否可推广到其他节点划分或路网。**已改但未核验** 无。**尚未开始** 额外数据集或种子的复现。**已排除** 将三个时域合计的80.8%写成两个新增时域的第一占比。
+
 ## 作者修订版引言图与论文图片目录 · 2026-11-23
 
 当前图 1 使用作者的 [introduce.pdf](../../../../paper/latex_neurips_20261020/figures/introduce.pdf)。自检确认 B、C 前六步的状态进度分别为 0 和 1，FiLM 由 ALFTemporal 指向 ALFGraph。引言按图中 B 的短历史与邻域信息展开，曲线为一小时预测示意。活动 Markdown 稿的 11 张 PNG 已集中至 `imgs/`，Overleaf 的 `figures/` 中只保留相应 11 份 PDF。XeLaTeX 编译稿在 `paper/latex_neurips_20261020/build/main_20261123.pdf`，图 1 位于第 2 页。

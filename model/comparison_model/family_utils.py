@@ -428,7 +428,7 @@ def build_patchstg_cfg(args, runtime_context=None):
     cfg = _build_family_cfg(args)
     model_cfg = cfg.get("model", {})
     model_cfg.setdefault("layers", 5)
-    model_cfg.setdefault("tem_patchsize", args.pred_len)
+    model_cfg.setdefault("tem_patchsize", args.input_len)
     model_cfg.setdefault("tem_patchnum", 1)
     model_cfg.setdefault("recur_times", 5)
     model_cfg.setdefault("spa_patchsize", 8)

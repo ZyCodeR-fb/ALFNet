@@ -84,12 +84,13 @@ class Model(SourceNativeV4Mixin, nn.Module):
 
         tem_patchsize = int(model_cfg["tem_patchsize"])
         tem_patchnum = int(model_cfg["tem_patchnum"])
-        if tem_patchsize * tem_patchnum != configs.pred_len:
-            raise ValueError("PatchSTG requires tem_patchsize * tem_patchnum == pred_len under the current adapter")
+        if tem_patchsize * tem_patchnum != configs.input_len:
+            raise ValueError("temporal patches must cover the input history")
 
         self.backbone = PatchSTGBackbone(
             tem_patchsize=tem_patchsize,
             tem_patchnum=tem_patchnum,
+            pred_len=configs.pred_len,
             node_num=self.full_num_nodes,
             spa_patchsize=int(model_cfg["spa_patchsize"]),
             spa_patchnum=spa_patchnum,

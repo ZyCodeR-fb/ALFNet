@@ -1,0 +1,123 @@
+{
+ "aggregation": {
+  "LifeAvg": "mean(Unseen, Steady, Join, Fault)",
+  "across_k": "equal-weight mean over evidence lengths",
+  "mape_denominator": "clamp(|target|, min=1e-06)",
+  "row_metrics": "sum/count per cell (v4_metrics.row_metrics)",
+  "scale": "original units (normalised * std + mean)",
+  "within_k": "mean inside calendar stratum, then 5/7-2/7 weighted"
+ },
+ "development_validation_only": true,
+ "main": {
+  "Fault": {
+   "MAE": 4.51163918176741,
+   "MAPE": 14.548093581511884,
+   "RMSE": 7.259194110138214,
+   "finite": true,
+   "origin_count": 1665,
+   "sample_count": 1665,
+   "valid_target_count": 429972
+  },
+  "Join": {
+   "MAE": 5.445823649279117,
+   "MAPE": 18.169147748047287,
+   "RMSE": 8.41937374944153,
+   "finite": true,
+   "origin_count": 1667,
+   "sample_count": 1667,
+   "valid_target_count": 426906
+  },
+  "LifeAvg": {
+   "MAE": 5.603252456924485,
+   "MAPE": 18.304145490690463,
+   "RMSE": 8.51785890995696,
+   "derived_from": [
+    "Unseen",
+    "Steady",
+    "Join",
+    "Fault"
+   ],
+   "finite": true,
+   "origin_count": 6669,
+   "sample_count": 6669,
+   "valid_target_count": 1736046
+  },
+  "Steady": {
+   "MAE": 3.972658285835737,
+   "MAPE": 11.7778721129722,
+   "RMSE": 6.540357279775757,
+   "finite": true,
+   "origin_count": 1667,
+   "sample_count": 1667,
+   "valid_target_count": 441881
+  },
+  "Unseen": {
+   "MAE": 8.482888710815676,
+   "MAPE": 28.721468520230474,
+   "RMSE": 11.852510500472343,
+   "finite": true,
+   "origin_count": 1670,
+   "sample_count": 1670,
+   "valid_target_count": 437287
+  }
+ },
+ "note": "A development diagnostic on the validation split. Same shape as the reported tables on purpose; not a result.",
+ "phase": {
+  "Cold": {
+   "MAE": 6.068803050794555,
+   "MAPE": 20.065697798812106,
+   "RMSE": 8.981394986201273,
+   "finite": true,
+   "origin_count": 140,
+   "sample_count": 140,
+   "valid_target_count": 36177
+  },
+  "Decay": {
+   "MAE": 4.510925394312441,
+   "MAPE": 14.573298642391649,
+   "RMSE": 7.2675357411611445,
+   "finite": true,
+   "origin_count": 1387,
+   "sample_count": 1387,
+   "valid_target_count": 358548
+  },
+  "Onset": {
+   "MAE": 4.053525425274856,
+   "MAPE": 12.228104404858088,
+   "RMSE": 6.536824436026041,
+   "finite": true,
+   "origin_count": 139,
+   "sample_count": 139,
+   "valid_target_count": 35709
+  },
+  "Outage": {
+   "MAE": 4.976890812809657,
+   "MAPE": 16.616032149367996,
+   "RMSE": 7.898147474021086,
+   "finite": true,
+   "origin_count": 139,
+   "sample_count": 139,
+   "valid_target_count": 35715
+  },
+  "Ready": {
+   "MAE": 5.4748448987992075,
+   "MAPE": 18.814859634537275,
+   "RMSE": 8.693748708047389,
+   "finite": true,
+   "origin_count": 138,
+   "sample_count": 138,
+   "valid_target_count": 35282
+  },
+  "Warm": {
+   "MAE": 5.380623584175566,
+   "MAPE": 17.914921554321808,
+   "RMSE": 8.335734129904967,
+   "finite": true,
+   "origin_count": 1389,
+   "sample_count": 1389,
+   "valid_target_count": 355447
+  }
+ },
+ "schema_version": 1,
+ "split": "validation"
+}

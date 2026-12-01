@@ -36,6 +36,7 @@ def _add_arguments(parser):
     parser.add_argument("--unknown_nodes_num", type=int, default=0)
     parser.add_argument("--input_len", type=int, default=None)
     parser.add_argument("--pred_len", type=int, default=None)
+    parser.add_argument("--paired_horizons", type=int, nargs="+", default=argparse.SUPPRESS)
     parser.add_argument("--look_back", type=int, default=0)
     parser.add_argument("--slide_step", type=int, default=None)
     parser.add_argument("--input_features", choices=["q", "o", "v"], default=None)

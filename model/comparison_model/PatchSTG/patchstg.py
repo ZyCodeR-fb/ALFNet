@@ -61,6 +61,7 @@ class PatchSTG(nn.Module):
         reo_all_idx,
         adjacency,
         positions,
+        pred_len=None,
     ):
         super(PatchSTG, self).__init__()
         self.node_num = node_num
@@ -91,7 +92,8 @@ class PatchSTG(nn.Module):
         self.spa_encoder = nn.ModuleList([WindowAttBlock(dims, 1, spa_patchnum // factors, spa_patchsize * factors, mlp_ratio=1) for _ in range(layers)])
 
         # projection decoder -> section 4.4 in paper
-        self.regression_conv = nn.Conv2d(in_channels=tem_patchnum * dims, out_channels=tem_patchsize * tem_patchnum, kernel_size=(1, 1), bias=True)
+        output_steps = tem_patchsize * tem_patchnum if pred_len is None else pred_len
+        self.regression_conv = nn.Conv2d(in_channels=tem_patchnum * dims, out_channels=output_steps, kernel_size=(1, 1), bias=True)
 
     def forward(self, x, te):
         # x: [B,T,N,1] input traffic

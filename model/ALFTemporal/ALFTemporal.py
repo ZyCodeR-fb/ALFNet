@@ -135,11 +135,8 @@ class Model(nn.Module):
 
         tem_patchsize = int(model_cfg["tem_patchsize"])
         tem_patchnum = int(model_cfg["tem_patchnum"])
-        if tem_patchsize * tem_patchnum != configs.pred_len:
-            raise ValueError(
-                "PatchSTG requires tem_patchsize * tem_patchnum == pred_len "
-                "under the current adapter"
-            )
+        if tem_patchsize * tem_patchnum != configs.input_len:
+            raise ValueError("temporal patches must cover the input history")
         self.backbone = PatchSTGBackbone(
             tem_patchsize=tem_patchsize,
             tem_patchnum=tem_patchnum,
