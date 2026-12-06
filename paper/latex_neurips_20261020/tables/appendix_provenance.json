@@ -9,7 +9,9 @@
     "statistics": "mean and sample std (ddof=1), test set",
     "test_plans_sha256": {
       "first": "92f8956bf99c8e97d2b0f6fc1b68392016e540d793572756728d870f86575ab1",
-      "second": "d7dda3a885fd046d009e3a71565c3ca5fe4ac02c7e52e31ecbad455dca069a09"
+      "second": "d7dda3a885fd046d009e3a71565c3ca5fe4ac02c7e52e31ecbad455dca069a09",
+      "patchstg_clip5_test": "52414cb9cce2a92ca062bb21dca232771906646480d33eb15ee397242b723ea0",
+      "patchstg_clip5_training": "67b3e9d84d23e7e624e0f280015fe42367fb31754a4f478c47ecad57442b210c"
     },
     "methods": [
       "MoGERNN",
@@ -21,11 +23,11 @@
       "STBP",
       "STGCN",
       "STID",
-      "PatchSTG",
       "MetaDG",
       "ALFNet"
     ],
-    "workbook": "results_seeds2_20261110/main_phase_3seed_20261112.xlsx (mean ± std text, no per-seed values)"
+    "workbook": "results_nopatchstg_20261204/main_phase_3seed_20261204.xlsx (mean ± std text, no per-seed values)",
+    "patchstg": "removed from the comparison methods (user, 2026-12-04)"
   },
   "ablation": {
     "seed": 32,
@@ -39,7 +41,7 @@
     ],
     "workbook": "results_seeds2_20261110/ablation_seed32_20261112.xlsx"
   },
-  "workbook_cells_compared": 2376,
+  "workbook_cells_compared": 2244,
   "router": {
     "max_gate_change_over_progress": 0.028134181896818766,
     "max_role_difference_vs_ON": 0.18828555440229902
@@ -152,57 +154,73 @@
     }
   },
   "unseen_ratio": {
-    "file": "artifacts/evaluation/ratio_test_20261113/3ee8c1aca23119681c1dd78aa4d18c2faa8150d99e311949622e8de018d06e43/test_results.json",
-    "plan_sha256": "3ee8c1aca23119681c1dd78aa4d18c2faa8150d99e311949622e8de018d06e43",
+    "file": "artifacts/evaluation/ratio_stid_test_20261204/3207b54e4cd87e72ecd10f1b5b075885048ce815c1ae05730de3421a8f401d07/test_results.json",
+    "plan_sha256": "3207b54e4cd87e72ecd10f1b5b075885048ce815c1ae05730de3421a8f401d07",
     "seed": 32,
     "split": "test"
   },
-  "horizons": {
-    "file": "results_horizons_20261128/full_window.csv",
-    "sha256": "9cf5d4c9d8ac1bc4fa4b3db41d504cb3769a0c25b4e7209177825284e2708f16",
-    "split": "test",
+  "neighbor_mixed": {
+    "summary": "paper/experiments_20261205/neighbor_mixed/test/summary.json",
     "seed": 32,
-    "horizons": [
-      12,
-      24,
-      48
-    ],
-    "rows": [
+    "split": "test",
+    "models": [
       "MoGERNN",
       "Merlin",
       "STBP",
-      "STGCN",
-      "PatchSTG",
-      "ALFNet"
-    ]
-  },
-  "horizons_scenario": {
-    "file": "results_horizons_20261128/full_window.csv",
-    "sha256": "9cf5d4c9d8ac1bc4fa4b3db41d504cb3769a0c25b4e7209177825284e2708f16",
-    "split": "test",
-    "seed": 32,
-    "section": "main",
-    "conditions": [
-      "Unseen",
-      "Steady",
-      "Join",
-      "Fault"
-    ],
-    "horizons": [
-      12,
-      24,
-      48
-    ],
-    "rows": [
-      "MoGERNN",
-      "Merlin",
-      "STBP",
-      "STGCN",
-      "PatchSTG",
+      "STID",
       "ALFNet"
     ],
-    "alfnet_first": 29,
-    "alfnet_top2": 36,
-    "cells": 36
+    "windows": {
+      "METRLA": {
+        "neighbour": 1595,
+        "mixed": 6378
+      },
+      "PEMSBAY": {
+        "neighbour": 2601,
+        "mixed": 10401
+      },
+      "PEMS04": {
+        "neighbour": 844,
+        "mixed": 3376
+      },
+      "PEMS08": {
+        "neighbour": 888,
+        "mixed": 3549
+      }
+    },
+    "mean_changed_neighbours": {
+      "METRLA": {
+        "count": 64.9,
+        "share_of_nodes": 0.3133
+      },
+      "PEMSBAY": {
+        "count": 104.9,
+        "share_of_nodes": 0.3226
+      },
+      "PEMS04": {
+        "count": 30.3,
+        "share_of_nodes": 0.0988
+      },
+      "PEMS08": {
+        "count": 18.3,
+        "share_of_nodes": 0.1079
+      }
+    },
+    "mixed_cohort_size": {
+      "METRLA": 10,
+      "PEMSBAY": 16,
+      "PEMS04": 15,
+      "PEMS08": 8
+    },
+    "counts": {
+      "e1_event_arms_alfnet_lowest_mae": [
+        21,
+        24
+      ],
+      "e2_cells_alfnet_lowest": [
+        58,
+        60
+      ]
+    }
   }
 }

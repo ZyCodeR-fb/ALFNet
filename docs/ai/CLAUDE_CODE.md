@@ -5,7 +5,7 @@
 
 ## 1. 分工与默认行为
 
-- Claude 负责代码实现、论文写作、调研，以及根据 Codex 审核意见修复；Codex 负责独立审核、证据核验、修改后复核和科研绘图。Claude 默认不承担绘图，用户明确要求时才做，并沿用项目已有绘图脚本与风格。
+- Claude 负责代码实现、论文写作、调研、实验结果图（由真实数据和可复现代码生成，沿用项目已有绘图脚本与风格，图型参考 `paper/deep_learning_visualization_atlas/`），以及根据 Codex 审核意见修复；Codex 负责独立审核、证据核验、修改后复核，绘图只用生图模型做架构图、引言图等非定量示意图（2026-12-05 作者更正）。
 - 默认简体中文；代码标识符、命令、错误信息和论文必要术语保留原文；英文论文正文使用学术英语。
 - 根据用户当前目标自主选择技能。用户说“可以使用相应的 skill”或完全不提技能，都按 §2 判断；这类说法只表示按需使用能力，不扩大修改、联网、实验或文件写入的授权。
 - 简单任务直接完成。使用技能时只读取当前步骤需要的 SKILL.md 和参考文件；开始实质工作时用一句话说明所选技能与模式（如“用 deep-research 的 lit-review 模式”），不额外设置确认环节。
@@ -27,7 +27,8 @@
 | 把审稿或导师意见整理成修改路线、检查回应稿 | `academic-research-skills:academic-paper` 的 `revision-coach`、`rebuttal-audit` | Codex 意见按 §5 处理 |
 | 交 Codex 前自检 | `academic-research-skills:academic-paper-reviewer` 的 `quick` 或 `methodology-focus` | 不默认 `full` 五人模拟审稿；自检不等于独立审核 |
 | 读取 PDF | `anthropic-skills:pdf`（可用时）或 Read 工具 | 记录已读页码 |
-| 科研绘图 | 默认交给 Codex | — |
+| 实验结果图（曲线、柱状图、热图、误差棒等定量图） | Claude 用代码生成，无专门技能；需要时参考 `dataviz` 的配色与图型方法 | 数值来自结果文件；沿用 `scripts/plot_paper_figures_*.py` 等已有脚本与风格 |
+| 架构图、引言图等非定量示意图 | 交给 Codex（生图模型） | — |
 
 以下只在用户明确要求时使用：`academic-research-skills:academic-pipeline` / `/ars-full`、`academic-research-skills:sr-screener`、`deep-research` 的 `systematic-review`、ARS 跨模型核验（`ARS_CROSS_MODEL`，当前未设置）、自动调用 Codex 或其他模型、多代理并行审核。`academic-pipeline` 与 `sr-screener` 已作为技能存在，但不默认使用。
 
@@ -82,6 +83,7 @@ Windows 本机和服务器各装一份，互相独立：本机会话用 Windows 
 - 短段落修改走局部流程；整篇或跨章节改写前先说明范围。修改 LaTeX 时保持宏、标签和引用键一致，能编译就编译检查，不能编译则说明。
 - 撰写或修改论文前先读 `paper/latex_neurips_20261020/notes/WRITING_RULES_CN.md`（用户确认的写作规则），按其执行；改稿中发现新的同类问题时补充规则。
 - 用户每次给出论文修改意见后，除落实修改外，判断其中是否有会重复出现的要求（写法、结构、措辞、图表、实验呈现等）：有则提炼成规则写入上述 `WRITING_RULES_CN.md`（归入对应小节，接着已有编号，并在“修订记录”登记日期与来源），再按新规则检查全文的同类问题；只针对某一句、某一个数的一次性意见不提炼。提炼出的规则在回复中列出，便于用户确认或更正。与代码、实验流程有关的可复用要求，写入本文件对应小节或项目记忆。
+- 每轮修改完成后由 Claude 自行审核，并在回复中报告审核范围与结果：数字逐项对照结果文件或生成脚本，论断与证据是否相符，摘要、引言、实验、结论之间是否一致，图表编号与交叉引用，`WRITING_RULES_CN.md` 各条规则。是否交 Codex 复核由作者决定（2026-12-06 作者：“不是每一轮都要它复核，所以你不能只依靠codex的审核”），回复与 HANDOFF 不把“待 Codex 复核”列为默认的剩余事项。
 - 沿用当前任务已有的记录方式，如 `paper/latex_neurips_20261020/notes/V6_CHANGELOG_CN.md` 的轮次记录和任务 HANDOFF。
 
 ## 5. 处理 Codex 审核意见

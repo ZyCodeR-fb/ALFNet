@@ -28,34 +28,40 @@ for flag in ("--draft", "--out"):
             OUT = value
 
 CITE = {
-    1: "yin2025xxltraffic", 2: "zhou2025mogernn", 3: "roth2022forecasting", 4: "mei2023uncertainty", 5: "gupta2023frigate", 6: "lei2025stfit", 7: "yu2024ginar", 8: "yu2025merlin", 9: "marisca2024graph", 10: "che2018recurrent", 11: "chen2021trafficstream", 12: "wang2023pattern", 13: "liu2026general", 14: "wang2026cold", 15: "zhao2026structure", 16: "wang2024stone", 17: "ma2025robust", 18: "cini2022filling", 19: "fang2025efficient", 20: "zhang2023crossformer", 21: "perez2018film", 22: "wang2023graph", 23: "li2018diffusion", 24: "wu2021inductive", 25: "zheng2023increase", 26: "xu2025kits", 27: "su2024spatial", 28: "su2026generalising", 29: "prabowo2024traffic", 30: "liu2025spatiotemporal", 31: "liu2023pristi", 32: "cui2020graph", 33: "wang2023traffic", 34: "zuo2023graph", 35: "huang2026masmamba", 36: "yu2025ginarplus", 37: "chen2025expand", 38: "yu2018spatio", 39: "wu2019graph", 40: "bai2020adaptive", 41: "cini2023taming", 42: "shao2022spatial", 43: "jiang2023pdformer", 44: "lee2024testam", 45: "yun2024flexmoe", 46: "guo2019attention", 47: "fofanah2026pimcst", 48: "zou2026meta",
+    1: "yin2025xxltraffic", 2: "zhou2025mogernn", 3: "roth2022forecasting", 4: "mei2023uncertainty", 5: "gupta2023frigate", 6: "lei2025stfit", 7: "yu2024ginar", 8: "yu2025merlin", 9: "marisca2024graph", 10: "che2018recurrent", 11: "chen2021trafficstream", 12: "wang2023pattern", 13: "liu2026general", 14: "wang2026cold", 15: "zhao2026structure", 16: "wang2024stone", 17: "ma2025robust", 18: "cini2022filling", 19: "zhang2023crossformer", 20: "perez2018film", 21: "wang2023graph", 22: "li2018diffusion", 23: "wu2021inductive", 24: "zheng2023increase", 25: "xu2025kits", 26: "su2024spatial", 27: "su2026generalising", 28: "prabowo2024traffic", 29: "liu2025spatiotemporal", 30: "liu2023pristi", 31: "cui2020graph", 32: "wang2023traffic", 33: "zuo2023graph", 34: "huang2026masmamba", 35: "yu2025ginarplus", 36: "chen2025expand", 37: "yu2018spatio", 38: "wu2019graph", 39: "bai2020adaptive", 40: "cini2023taming", 41: "shao2022spatial", 42: "jiang2023pdformer", 43: "lee2024testam", 44: "yun2024flexmoe", 45: "guo2019attention", 46: "fofanah2026pimcst", 47: "zou2026meta", 48: "wu2021satcn", 49: "xie2026unistok",
 }
 FIG = {
     1: ("fig:intro-support", "figures/introduce.pdf", r"\textwidth"),
     2: ("fig:arch", "figures/ALFNet.pdf", r"\textwidth"),
-    3: ("fig:horizon", "figures/horizon_forecast.pdf", r"\textwidth"),
-    4: ("fig:condition", "figures/fig2_phase_gain_3seed.pdf", r"\textwidth"),
-    5: ("fig:trajectory", "figures/fig3_response_4ds_val.pdf", r"\textwidth"),
-    6: ("fig:layout", "figures/fig4_layout_4ds_val.pdf", r"\textwidth"),
-    7: ("fig:hparam", "figures/fig5_hparams_val.pdf", r"\textwidth"),
-    8: ("fig:ratio", "figures/fig6_ratio_test.pdf", r"\textwidth"),
-    9: ("fig:cases", "figures/fig7_cases_4ds_val.pdf", r"\textwidth"),
-    "A1": ("fig:app-traj-diff", "figures/figA_trajectory_diff_val.pdf", r"\linewidth"),
+    # 2026-12-05 redesign of Section 4 and the appendix (notes/EXPERIMENT_LAYOUT_REDESIGN_20261205_CN.md):
+    # figures 3-5 and A1 from scripts/plot_paper_figures_20261205.py; the hyper-parameter figure moved to the
+    # appendix (A3); the partition figure was removed.
+    3: ("fig:condition", "figures/fig3_phase_gain_20261205.pdf", r"\textwidth"),
+    4: ("fig:trajectory", "figures/fig4_response_20261205.pdf", r"\textwidth"),
+    5: ("fig:layout", "figures/fig5_layout_20261206.pdf", r"\textwidth"),  # full 4 x 4 again since 2026-12-06
+    6: ("fig:ratio", "figures/fig6_ratio_test.pdf", r"\textwidth"),
+    7: ("fig:cases", "figures/fig7_cases_4ds_test.pdf", r"\textwidth"),
+    "A1": ("fig:app-traj-diff", "figures/figA1_paired_diff_20261205.pdf", r"\linewidth"),
     "A2": ("fig:app-router", "figures/figA1_router_gates.pdf", r"\linewidth"),
-    "A3": ("fig:app-partition", "figures/figA3_partition_unseen.pdf", r"\linewidth"),
+    "A3": ("fig:app-hparam", "figures/fig5_hparams_val.pdf", r"\linewidth"),
 }
 TAB = {1: ("tab:main_speed", "tables/main_speed"), 2: ("tab:main_flow", "tables/main_flow"),
-       3: ("tab:ablation", "tables/ablation_lifeavg")}
-# appendix: the text is in the draft (sections "附录A", "附录B", "附录C"); the tabular files come from make_appendix.py
-APP_TAB = {1: "tab:app-lifeavg", 2: "tab:app-phase-metrla", 3: "tab:app-phase-pemsbay", 4: "tab:app-phase-pems04",
-           5: "tab:app-phase-pems08", 6: "tab:app-abl-scenario", 7: "tab:app-abl-phase", 8: "tab:app-ratio",
-           9: "tab:app-horizons", 10: "tab:app-horizons-scenario"}
-APP_TAB_FILE = {1: "app_lifeavg", 2: "app_phase_metrla", 3: "app_phase_pemsbay", 4: "app_phase_pems04",
-                5: "app_phase_pems08", 6: "app_ablation_scenario", 7: "app_ablation_phase", 8: "app_ratio",
-                9: "app_horizons", 10: "app_horizons_scenario"}
+       3: ("tab:mixed", "tables/main_mixed"), 4: ("tab:ablation", "tables/ablation_lifeavg")}
+# appendix: the text is in the draft (sections "附录A", "附录B", "附录C"). Since 2026-12-05 the appendix has no
+# result tables (the former Tables A1-A10 are still written by make_appendix.py as a record, not shown).
+APP_TAB = {}
+APP_TAB_FILE = {}
 APP_TAB_NO_RESIZE = set()
 APP_FIG = {n: FIG[f"A{n}"][0] for n in (1, 2, 3)}
-PIPE_TABLES = ["tables/datasets", "tables/settings", "tables/hparam_grid"]
+PIPE_TABLES = ["tables/datasets", "tables/settings"]  # Section 4.1, Appendix A.1
+
+
+def fit(path):
+    """Shrink a table to the line width only when it is wider (2026-12-05); never enlarge a narrow table."""
+    return (f"\\sbox0{{\\input{{{path}}}}}\\ifdim\\wd0>\\linewidth\\resizebox{{\\linewidth}}{{!}}{{\\usebox0}}"
+            f"\\else\\usebox0\\fi")
+
+
 FILES = {"摘要": "abstract", "1": "introduction", "2": "related_work", "3": "method",
          "4": "experiments", "5": "conclusion"}
 SECTION_LABEL = {"1": "sec:intro", "2": "sec:related", "3": "sec:method", "4": "sec:exp", "5": "sec:conclusion"}
@@ -102,7 +108,7 @@ def inline(text):
         chunk = re.sub(r"表A([1-9]\d?)(?![\d])", lambda m: "表\\ref{" + APP_TAB[int(m.group(1))] + "}", chunk)
         chunk = re.sub(r"图A([1-9])(?![\d])", lambda m: "图\\ref{" + APP_FIG[int(m.group(1))] + "}", chunk)
         chunk = re.sub(r"图([1-9])(?![\d])", lambda m: "图\\ref{" + FIG[int(m.group(1))][0] + "}", chunk)
-        chunk = re.sub(r"表([1-3])(?![\d])", lambda m: "表\\ref{" + TAB[int(m.group(1))][0] + "}", chunk)
+        chunk = re.sub(r"表([1-4])(?![\d])", lambda m: "表\\ref{" + TAB[int(m.group(1))][0] + "}", chunk)
         chunk = re.sub(r"式\((\d+)\)", lambda m: "式~\\eqref{eq:" + m.group(1) + "}", chunk)
         pieces.append(chunk)
     return "".join(pieces)
@@ -147,9 +153,9 @@ def convert_block(lines, pipe_counter):
             label, path, width = FIG[n if n.startswith("A") else int(n)]
             m = re.match(r"\*\*图A?\d\u3000(.+?)\*\*\s*(.*)", cap)
             caption = "\\textbf{" + inline(m.group(1)) + "}" + inline(m.group(2))
-            placement = "tp" if n.startswith("A") else "t"
-            if label == "fig:condition":
-                placement = "hbp"  # Keep the phase heatmap with §4.3, after the horizon discussion.
+            # 2026-12-05: "tbp" for every figure. The former "hbp" of the phase heatmap blocked the figure queue
+            # once Tables 1-2 grew (two-line cells), pushing Figures 3-7 behind the conclusion.
+            placement = "tbp"
             out += [f"\\begin{{figure}}[{placement}]", "\\centering"]
             out += ["% " + note for note in notes]
             out += [f"\\includegraphics[width={width}]{{{path}}}",
@@ -177,9 +183,9 @@ def convert_block(lines, pipe_counter):
                 pending_caption = None
                 continue
             label, path = TAB[int(n)]
-            out += ["\\begin{table}[t]", f"\\caption{{{caption}}}", f"\\label{{{label}}}",
-                    "\\centering", "\\small", "\\setlength{\\tabcolsep}{3pt}",
-                    f"\\resizebox{{\\linewidth}}{{!}}{{\\input{{{path}}}}}", "\\end{table}"]
+            body = fit(path)
+            out += ["\\begin{table}[tbp]", f"\\caption{{{caption}}}", f"\\label{{{label}}}",
+                    "\\centering", "\\small", "\\setlength{\\tabcolsep}{3pt}", body, "\\end{table}"]
             pending_caption = None
             continue
         if line.startswith("|"):
@@ -187,8 +193,7 @@ def convert_block(lines, pipe_counter):
                 i += 1
             path = PIPE_TABLES[pipe_counter[0]]
             pipe_counter[0] += 1
-            out += ["\\begin{center}", "\\small", f"\\resizebox{{\\linewidth}}{{!}}{{\\input{{{path}}}}}",
-                    "\\end{center}"]
+            out += ["\\begin{center}", "\\small", fit(path), "\\end{center}"]
             continue
         heading = re.match(r"^(#{2,3}) (?:([\dABC])(?:\.(\d))? )?(.+)$", line)
         if heading:
@@ -227,6 +232,11 @@ def main():
         if name is None:
             continue
         lines = []
+        if number == "5":
+            # 2026-12-06 (R42): Section 4 figures must precede the conclusion. When figures are still deferred,
+            # end the page so they are placed first; a remaining figure then sits above the conclusion heading.
+            # \newpage rather than \clearpage keeps the conclusion text on the page under that figure.
+            lines.append("\\makeatletter\\ifx\\@deferlist\\@empty\\else\\newpage\\fi\\makeatother")
         if number in SECTION_LABEL:
             title = heading.split(" ", 1)[1]
             lines.append(f"\\section{{{title}}}\\label{{{SECTION_LABEL[number]}}}")

@@ -3,7 +3,6 @@
 Run from the repository root (after make_tables.py):
 
     python paper/latex_neurips_20261020/_scripts/make_appendix.py [--check | --write-md]
-    python paper/latex_neurips_20261020/_scripts/make_appendix.py --horizons-only [--check | --write-md]
 
 The appendix text lives in drafts/manuscript_v6_cn.md (sections "附录A", "附录B") and is converted by
 md_to_tex.py; this script only writes the tabular files and, with --write-md, the HTML copy of every
@@ -11,28 +10,33 @@ appendix table under its "**表An" caption in the draft (--check reports differe
 
 Nothing is trained or evaluated. Two statistics are kept apart:
   * three-seed tables (LifeAvg, phases): test set, mean ± sample std (ddof=1) over seeds 32/42/52,
-    11 comparison methods + ALFNet, 2 decimals as in Tables 1-2; every mean/std is checked against
-    results_seeds2_20261110/main_phase_3seed_20261112.xlsx (which stores "mean ± std" text with 3 decimals,
-    not per-seed values);
+    10 comparison methods + ALFNet, 2 decimals as in Tables 1-2; every mean/std is checked against
+    results_nopatchstg_20261204/main_phase_3seed_20261204.xlsx (which stores "mean ± std" text with 3
+    decimals, not per-seed values). PatchSTG was removed from the comparison methods on 2026-12-04;
   * ablation tables: test set, seed 32 only, Full + five ablations, 3 decimals as in Table 3; every value is
     checked against results_seeds2_20261110/ablation_seed32_20261112.xlsx.
 Ranking marks follow make_tables.py (red bold = best, blue underline = second, on unrounded values within a
 dataset/column of the displayed rows). The router and efficiency numbers come from
 paper/experiments_20261112/ (scripts/router_weights_20261112.py, scripts/efficiency_20261112.py).
-The unseen-ratio table is the METR-LA seed-32 test result of scripts/test_ratio_20261113.py (pool 50 = protocol).
-The horizon tables use the paired METR-LA seed-32 test at 12, 24 and 48 steps: full-window LifeAvg (A9) and
-scenarios (A10) of the same frozen full_window.csv.
+The unseen-ratio table is the METR-LA seed-32 test of scripts/ratio_stid_20261204.py (pool 50 = protocol):
+ALFNet, MoGERNN, Merlin and STBP from scripts/test_ratio_20261113.py, and STID, the representative of the
+backbone group under the one-per-group rule of 2026-12-03 once PatchSTG is removed (2026-12-04).
+The horizon tables (former A9, A10) were removed with the long-horizon study on 2026-12-03.
+
+2026-12-05 (author: the appendix had too many tables; notes/EXPERIMENT_LAYOUT_REDESIGN_20261205_CN.md): the paper
+no longer shows any of these tables. LifeAvg is a column of Tables 1-2 and the mixed-state windows are Table 4
+(make_tables.py); the phases are Figure 3, the neighbour study Figure 4(b) and the unseen-node ratio Figure 6.
+This script still writes every tables/app_*.tex and runs the workbook check, as a verification record of the
+numbers left out of the paper; NUMBERS is empty, so --check/--write-md no longer touch the draft.
 """
 import csv
 import glob
-import hashlib
 import json
 import math
 import os
 import re
 import statistics
 import sys
-from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_tables as mt  # noqa: E402
@@ -40,6 +44,7 @@ import make_tables as mt  # noqa: E402
 ROOT = mt.ROOT
 PAPER = os.path.join(ROOT, "paper", "latex_neurips_20261020")
 XLSX = os.path.join(PAPER, "results_seeds2_20261110")
+WORKBOOK_3SEED = os.path.join(PAPER, "results_nopatchstg_20261204", "main_phase_3seed_20261204.xlsx")
 EXP = os.path.join(ROOT, "paper", "experiments_20261112")
 JOIN, FAULT = mt.PHASES[:3], mt.PHASES[3:]
 ROWS = mt.BASELINES + ["ALFNet"]
@@ -95,9 +100,9 @@ def phase_table(ds, mean, std):
 
 
 def ablation_values():
-    from scripts import report_extension_20261103 as extension
+    from scripts import patchstg_clip5_tables_20261203 as clip5
     four = mt.load(mt.SRC["ablation"])["tables"]["test"]
-    ext = extension.load()[3]["test"]
+    ext = clip5.extension_load()[3]["test"]  # report_extension_20261103.load() under accept_06b3b51
     return {ds: {name: (four if src == "four" else ext)[ds][key] for name, src, key in ABLATIONS}
             for ds in mt.DATASETS}
 
@@ -120,7 +125,7 @@ def check_workbooks(mean, std, values):
     """Every displayed number must agree with the advisor workbooks (returns the number of compared cells)."""
     from openpyxl import load_workbook
     n = 0
-    wb = load_workbook(os.path.join(XLSX, "main_phase_3seed_20261112.xlsx"))
+    wb = load_workbook(WORKBOOK_3SEED)
     for ds in mt.DATASETS:
         for group, cells in (("main", mt.SCENARIOS), ("phase", mt.PHASES)):
             rows = list(wb[f"{ds}_{group}"].iter_rows(values_only=True))
@@ -176,11 +181,12 @@ def efficiency_table():
 
 
 def ratio_table():
-    """METR-LA, seed 32, test: four unseen-node pools x (ALFNet + four representative methods)."""
-    files = glob.glob(os.path.join(ROOT, "artifacts", "evaluation", "ratio_test_20261113", "*", "test_results.json"))
+    """METR-LA, seed 32, test: four unseen-node pools x (ALFNet + one representative per comparison group)."""
+    files = glob.glob(os.path.join(ROOT, "artifacts", "evaluation", "ratio_stid_test_20261204", "*",
+                                   "test_results.json"))
     assert len(files) == 1, files
     data = json.load(open(files[0], encoding="utf-8"))
-    tables, models = data["tables"], ["MoGERNN", "Merlin", "STBP", "STGCN", "ALFNet"]
+    tables, models = data["tables"], ["MoGERNN", "Merlin", "STBP", "STID", "ALFNet"]
     cells = mt.SCENARIOS
     n = 3 * len(cells)
     tex = ["\\begin{tabular}{l" + "r" * n + "}", "\\toprule"] + header(cells)
@@ -196,72 +202,49 @@ def ratio_table():
         "file": os.path.relpath(files[0], ROOT), "plan_sha256": data["plan_sha256"], "seed": data["seed"], "split": data["split"]}
 
 
-def horizon_table():
-    """Six methods, three independently selected horizons, and the three full-window metrics."""
-    source = os.path.join(PAPER, "results_horizons_20261128", "full_window.csv")
-    methods = ["MoGERNN", "Merlin", "STBP", "STGCN", "PatchSTG", "ALFNet"]
-    horizons = [12, 24, 48]
-    columns = [(h, metric) for h in horizons for metric in mt.METRICS]
-    with open(source, encoding="utf-8", newline="") as stream:
-        rows = [r for r in csv.DictReader(stream) if r["section"] == "main" and r["row"] == "LifeAvg"]
-    values = {(int(r["horizon"]), r["metric"]): {m: float(r[m]) for m in methods} for r in rows}
-    assert len(rows) == len(columns) and set(values) == set(columns)
-    ranks = {key: mt.marks(v) for key, v in values.items()}
-    tex = [r"\begin{tabular}{lrrrrrrrrr}", r"\toprule"] + header([f"{h} 步（{h // 12} 小时）" for h in horizons])
-    tex.append(r"\midrule")
-    for method in methods:
-        if method == "ALFNet":
-            tex.append(r"\midrule")
-        cells = [mt.cell(values[k][method], ranks[k][method]) for k in columns]
-        tex.append(" & ".join([method] + cells) + r" \\")
-    with open(source, "rb") as stream:
-        digest = hashlib.sha256(stream.read()).hexdigest()
-    return "\n".join(tex + [r"\bottomrule", r"\end{tabular}"]) + "\n", {
-        "file": os.path.relpath(source, PAPER), "sha256": digest, "split": "test", "seed": 32,
-        "horizons": horizons, "rows": methods}
+NEIGHBOR_MIXED = os.path.join(ROOT, "paper", "experiments_20261205", "neighbor_mixed", "test")
+REPRESENTATIVES = ["MoGERNN", "Merlin", "STBP", "STID", "ALFNet"]
+DS_NAME = {"METRLA": "METR-LA", "PEMSBAY": "PEMS-BAY", "PEMS04": "PEMS04", "PEMS08": "PEMS08"}
+E1_ARMS = [("N0", "原协议"), ("J3", "接入 3"), ("J6", "接入 6"), ("F3", "失效 3"), ("F6", "失效 6"),
+           ("F12", "失效 12"), ("Mix6", "混合 6")]
+E2_GROUPS = [("Unseen", "Unseen"), ("Steady", "Steady"), ("Join", "Join"), ("Fault", "Fault"),
+             ("Mixed LifeAvg", "LifeAvg")]
 
 
-def horizon_breakdown_table(section, panels):
-    """Same study as horizon_table: rows are horizon blocks of the six methods, columns are scenarios or
-    phases x metrics; marks rank the six methods within each horizon and column. The ALFNet rank stored in
-    full_window.csv is checked against the recomputed ranking."""
-    source = os.path.join(PAPER, "results_horizons_20261128", "full_window.csv")
-    methods = ["MoGERNN", "Merlin", "STBP", "STGCN", "PatchSTG", "ALFNet"]
-    horizons = [12, 24, 48]
-    conditions = [c for _, cells in panels for c in cells]
-    with open(source, encoding="utf-8", newline="") as stream:
-        rows = [r for r in csv.DictReader(stream) if r["section"] == section and r["row"] in conditions]
-    values = {(int(r["horizon"]), r["row"], r["metric"]): {m: float(r[m]) for m in methods} for r in rows}
-    stored = {(int(r["horizon"]), r["row"], r["metric"]): int(r["alf_rank"]) for r in rows}
-    assert len(rows) == len(values) == len(horizons) * len(conditions) * len(mt.METRICS)
-    ranks = {key: mt.marks(v) for key, v in values.items()}
-    for key, v in values.items():
-        assert 1 + sum(v[m] < v["ALFNet"] for m in methods) == stored[key], key
-    width = 3 * max(len(cells) for _, cells in panels)
-    tex = ["\\begin{tabular}{l" + "r" * width + "}", r"\toprule"]
-    for i, (track, cells) in enumerate(panels):
-        if i:
-            tex.append(r"\midrule")
-        tex += header([f"{track}: {c}" if track else c for c in cells])
-        for h in horizons:
-            tex += [r"\midrule", f"\\multicolumn{{{1 + width}}}{{c}}{{{h} 步（{h // 12} 小时）}} \\\\", r"\midrule"]
-            for method in methods:
-                if method == "ALFNet":
-                    tex.append(f"\\cmidrule(lr){{1-{1 + width}}}")
-                cells_tex = [mt.cell(values[(h, c, x)][method], ranks[(h, c, x)][method])
-                             for c in cells for x in mt.METRICS]
-                tex.append(" & ".join([method] + cells_tex) + r" \\")
-    with open(source, "rb") as stream:
-        digest = hashlib.sha256(stream.read()).hexdigest()
-    first = sum(stored[k] == 1 for k in stored)
-    return "\n".join(tex + [r"\bottomrule", r"\end{tabular}"]) + "\n", {
-        "file": os.path.relpath(source, PAPER), "sha256": digest, "split": "test", "seed": 32,
-        "section": section, "conditions": conditions, "horizons": horizons, "rows": methods,
-        "alfnet_first": first, "alfnet_top2": sum(stored[k] <= 2 for k in stored), "cells": len(stored)}
-
-
-# Table A10: same paired seed-32 study as A9, scenario columns in the order of Tables 1-2.
-HORIZON_BREAKDOWN = {"app_horizons_scenario": ("main", [("", mt.MAIN_SCENARIOS)])}
+def neighbor_mixed_tables():
+    """Test, seed 32, ALFNet + four representatives (scripts/neighbor_mixed_states_20261205.py).
+    Mixed windows (A9): rows = models, marks per column within a dataset.
+    Neighbour join/failure (A10): rows = neighbour settings, marks across the five models within a row and metric."""
+    data = json.load(open(os.path.join(NEIGHBOR_MIXED, "summary.json"), encoding="utf-8"))
+    width = 3 * len(REPRESENTATIVES) + 1
+    mixed = ["\\begin{tabular}{l" + "r" * (3 * len(E2_GROUPS)) + "}", "\\toprule"] + header([n for _, n in E2_GROUPS])
+    neigh = ["\\begin{tabular}{l" + "r" * (3 * len(REPRESENTATIVES)) + "}", "\\toprule"] + header(REPRESENTATIVES, first="邻居设置")
+    provenance = {"summary": os.path.relpath(os.path.join(NEIGHBOR_MIXED, "summary.json"), ROOT), "seed": 32,
+                  "split": "test", "models": REPRESENTATIVES, "windows": {}, "mean_changed_neighbours": {},
+                  "mixed_cohort_size": {}, "counts": data["counts"]}
+    for ds in mt.DATASETS:
+        t2, t1 = data[ds]["e2"], data[ds]["e1"]
+        mk = {g: {x: mt.marks({m: t2[m][g][x] for m in REPRESENTATIVES}) for x in mt.METRICS} for g, _ in E2_GROUPS}
+        mixed += ["\\midrule", f"\\multicolumn{{{width}}}{{c}}{{{DS_NAME[ds]}（{data[ds]['e2_windows']:,}个窗口）}} \\\\",
+                  "\\midrule"]
+        for m in REPRESENTATIVES:
+            mixed.append(f"{m} & " + " & ".join(mt.cell(t2[m][g][x], mk[g][x][m]) for g, _ in E2_GROUPS
+                                                 for x in mt.METRICS) + " \\\\")
+        neigh += ["\\midrule", f"\\multicolumn{{{width}}}{{c}}{{{DS_NAME[ds]}（{data[ds]['e1_windows']:,}个窗口）}} \\\\",
+                  "\\midrule"]
+        for arm, name in E1_ARMS:
+            mk = {x: mt.marks({m: t1[m][arm][x] for m in REPRESENTATIVES}) for x in mt.METRICS}
+            neigh.append(f"{name} & " + " & ".join(mt.cell(t1[m][arm][x], mk[x][m]) for m in REPRESENTATIVES
+                                                   for x in mt.METRICS) + " \\\\")
+        design = json.load(open(os.path.join(NEIGHBOR_MIXED, ds, "design.json"), encoding="utf-8"))
+        assert len(design["e1"]) == data[ds]["e1_windows"] and len(design["e2"]) == data[ds]["e2_windows"]
+        changed = [len(w["neighbours"]) for w in design["e1"]]
+        provenance["windows"][ds] = {"neighbour": len(design["e1"]), "mixed": len(design["e2"])}
+        provenance["mean_changed_neighbours"][ds] = {"count": round(sum(changed) / len(changed), 1),
+                                                     "share_of_nodes": round(sum(changed) / len(changed) / design["nodes"], 4)}
+        provenance["mixed_cohort_size"][ds] = design["cohort_size"]
+    end = ["\\bottomrule", "\\end{tabular}"]
+    return "\n".join(mixed + end) + "\n", "\n".join(neigh + end) + "\n", provenance
 
 
 def tex_to_html(tex):
@@ -292,10 +275,10 @@ def tex_to_html(tex):
     return out
 
 
-# appendix table number -> tabular file (order of appearance in the draft)
-NUMBERS = ["app_lifeavg", "app_phase_metrla", "app_phase_pemsbay", "app_phase_pems04", "app_phase_pems08",
-           "app_ablation_scenario", "app_ablation_phase", "app_ratio", "app_horizons",
-           "app_horizons_scenario"]
+# appendix table number -> tabular file (order of appearance in the draft); empty since 2026-12-05 (no appendix
+# result tables in the paper). Former order: app_lifeavg, app_phase_metrla, app_phase_pemsbay, app_phase_pems04,
+# app_phase_pems08, app_ablation_scenario, app_ablation_phase, app_ratio, app_mixed, app_neighbor.
+NUMBERS = []
 
 
 def sync_draft(html, write):
@@ -325,40 +308,18 @@ def sync_draft(html, write):
 
 
 def main():
-    if "--horizons-only" in sys.argv:
-        # A9 uses its own frozen study. Older tables have independent training-code manifests.
-        tables = {"app_horizons": ("horizons", horizon_table())}
-        for name, (section, panels) in HORIZON_BREAKDOWN.items():
-            tables[name] = (name[len("app_"):], horizon_breakdown_table(section, panels))
-        record = Path(mt.OUT) / "appendix_provenance.json"
-        provenance = json.loads(record.read_text(encoding="utf-8"))
-        for name, (key, (table, study)) in tables.items():
-            tabular = Path(mt.OUT) / f"{name}.tex"
-            if "--check" in sys.argv:
-                assert tabular.read_text(encoding="utf-8") == FILE_HEADER + table, name
-                assert provenance[key] == study, key
-            else:
-                tabular.write_text(FILE_HEADER + table, encoding="utf-8")
-                provenance[key] = study
-        if "--check" not in sys.argv:
-            record.write_text(json.dumps(provenance, indent=2, ensure_ascii=False), encoding="utf-8")
-        if "--write-md" in sys.argv or "--check" in sys.argv:
-            html = {NUMBERS.index(name) + 1: tex_to_html(table) for name, (_, (table, _)) in tables.items()}
-            sys.exit(1 if sync_draft(html, "--write-md" in sys.argv) else 0)
-        return
     plans, mean, std = mt.three_seed()
     values = ablation_values()
     compared = check_workbooks(mean, std, values)
     gate, progress, role = router_summary()
     eff_tex, eff = efficiency_table()
     ratio_tex, ratio = ratio_table()
-    horizon_tex, horizons = horizon_table()
-    breakdown = {name: horizon_breakdown_table(section, panels) for name, (section, panels) in HORIZON_BREAKDOWN.items()}
+    mixed_tex, neighbor_tex, neighbor_mixed = neighbor_mixed_tables()
     outputs = {"app_lifeavg.tex": lifeavg_table(mean, std),
                "app_ablation_scenario.tex": ablation_table(values, "main", mt.SCENARIOS),
                "app_ablation_phase.tex": ablation_table(values, "phase", mt.PHASES),
-               "app_efficiency.tex": eff_tex, "app_ratio.tex": ratio_tex, "app_horizons.tex": horizon_tex}
-    outputs.update({f"{name}.tex": table for name, (table, _) in breakdown.items()})
+               "app_efficiency.tex": eff_tex, "app_ratio.tex": ratio_tex,
+               "app_mixed.tex": mixed_tex, "app_neighbor.tex": neighbor_tex}
     for ds in mt.DATASETS:
         outputs[f"app_phase_{SLUG[ds]}.tex"] = phase_table(ds, mean, std)
     for name, text in outputs.items():
@@ -369,13 +330,13 @@ def main():
         json.dump({"generated_by": "paper/latex_neurips_20261020/_scripts/make_appendix.py",
                    "three_seed": {"seeds": list(mt.SEEDS), "statistics": "mean and sample std (ddof=1), test set",
                                   "test_plans_sha256": plans, "methods": ROWS,
-                                  "workbook": "results_seeds2_20261110/main_phase_3seed_20261112.xlsx (mean ± std text, no per-seed values)"},
+                                  "workbook": "results_nopatchstg_20261204/main_phase_3seed_20261204.xlsx (mean ± std text, no per-seed values)",
+                                  "patchstg": "removed from the comparison methods (user, 2026-12-04)"},
                    "ablation": {"seed": 32, "variants": [r for r, _, _ in ABLATIONS],
                                 "workbook": "results_seeds2_20261110/ablation_seed32_20261112.xlsx"},
                    "workbook_cells_compared": compared,
                    "router": {"max_gate_change_over_progress": progress, "max_role_difference_vs_ON": role},
-                   "efficiency": eff, "unseen_ratio": ratio, "horizons": horizons,
-                   **{name[len("app_"):]: study for name, (_, study) in breakdown.items()}}, handle, ensure_ascii=False, indent=2)
+                   "efficiency": eff, "unseen_ratio": ratio, "neighbor_mixed": neighbor_mixed}, handle, ensure_ascii=False, indent=2)
     print("wrote", ", ".join(sorted(outputs)), "; workbook cells compared:", compared)
     print("router: role diff", round(role, 4), "progress effect", round(progress, 4))
     if "--check" in sys.argv or "--write-md" in sys.argv:

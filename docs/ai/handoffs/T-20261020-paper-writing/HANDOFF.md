@@ -2,6 +2,38 @@
 
 任务说明：[PROMPT_ARS_PAPER_CN.md](../../../../paper/writing_20261020/PROMPT_ARS_PAPER_CN.md)。用 ARS（academic-research-skills 3.23.1）补写方法、摘要、结论 → NeurIPS LaTeX → 模拟评审 → 修改。实验已冻结；不训练、不评估、不访问测试集、不改模型/配置/权重/结果；不 commit/push。
 
+## 引言改为三个挑战 · 2026-12-05（Claude，已入稿，E1、E2 已执行并写入，未提交）
+
+- **作者意见**：挑战分为 Join+Fault、状态变化路网中的 Unseen、一个模型统一；引言骨架随之调整并与实验对应；需补实验先说明，同意后再做。
+- **已完成**：引言、2.1节、4.4节、结论按三个挑战改写，新增引用 SATCN、UniSTOK v1；写作规则补 R38；方案与证据见 [INTRO_THREE_CHALLENGES_PLAN_20261205_CN.md](../../../../paper/latex_neurips_20261020/notes/INTRO_THREE_CHALLENGES_PLAN_20261205_CN.md)。编译27页，检查脚本通过。
+- **关键事实**：现有协议中 Unseen 目标的邻居没有 Join/Fault 节点（每窗口只有一类事件）；ALFNet 的 Unseen 只在 METR-LA 最低。
+- **作者决定**：答复“执行 E1 和 E2”（2026-12-05）。
+- **E1、E2 结果**：只做种子32权重的测试集推理，脚本 [neighbor_mixed_states_20261205.py](../../../../scripts/neighbor_mixed_states_20261205.py)，结果 `paper/experiments_20261205/neighbor_mixed/test/`，验证回放差值均为0。E1 事件设置 MAE 最低21/24（全表72/84），E2 58/60，均达约80%。已写入引言（挑战二证据句、验证段、贡献）、4.2节末与4.5节末各两段、结论、附录B.4 与表A9、表A10；摘要未改。PDF `paper/latex_neurips_20261020/build/main_20261205_e1e2.pdf`（30页）。记录见 changelog 2026-12-05（同日）与方案文件§6。
+- **待作者决定**：无。摘要是否提及 E1/E2：作者答复“暂不加入”（2026-12-05），摘要不改。作者另提出（同日）：摘要等其他内容确定后再写（R39）；实验结果图由 Claude 用代码生成，Codex 只用生图模型做架构图、引言图（已改 `docs/ai/CLAUDE_CODE.md`、`docs/ai/CODEX.md`）；附录内容与表格太多、结果说明太复杂，需重新设计第4节与附录。Claude 已写出方案 `paper/latex_neurips_20261020/notes/EXPERIMENT_LAYOUT_REDESIGN_20261205_CN.md`（含新增规则 R40、R41），作者答复“按推荐实施”，已按方案重写第4节与附录（见 changelog 同日条目第1–7条，`build/main_20261205_redesign.pdf`，24页）；表1、表2 已改为两行单元格（实测7.2pt、6.7pt），消融表改为上下两块（9pt），窄表不再放大，图改为 `tbp`，第4节已自查一轮并新增规则 R42（待作者确认）。2026-12-06 按作者四点意见精简全部图表注（R43）、图5 改为分组柱状图、引言三个挑战各缩到约260–310字、摘要更新为594字（R44），Claude 已自审（见 changelog 2026-12-06 条目），PDF 为 `build/main_20261206_captions_intro.pdf`（23页）。同日作者要求“恢复完整图5”：图5 改回 4×4（四种布局×$q=3$、6、9，ALFNet 最低44/48），4.5节、A.3、结论相应改写，新增 R45；结论前加条件换页使图3–图7 都在结论之前，PDF 为 `build/main_20261206_fig5_full.pdf`（24页），见 changelog“恢复完整图5”条目。随后按作者“按建议改写”把“邻居失效”的表述统一为“一跳邻居在窗口内全部失效”，引言证据句补出无读数邻居的来源，新增 R46（作者已确认 R42、R45），PDF 为 `build/main_20261206_neighbor_wording.pdf`（23页）。2026-12-07 按作者三点意见精简：引言3,182→2,431字、结论667→363字（数字不变），引言的借鉴列举删去，图循环插补与图专家混合移到2.2、2.4节末段；引言挑战二的机制句按代码改为“能得知邻居信息中有多大比例来自实测读数”，3.4节补一句实现说明；新增 R47–R49（作者已确认），PDF 为 `build/main_20261207_intro_trim.pdf`（22页），见 changelog 2026-12-07 条目。同日按作者“按建议改写”把挑战一、三与3.4节的“补全值与实测值相近”改为“在数值上难以区分”，R48 补充比较性措辞的要求（作者已确认），PDF 为 `build/main_20261207_distinguish_wording.pdf`（23页，浮动体重排，第13页底部留白待终稿调版面）。是否交 Codex 复核由作者决定。待办：图3–图6 离引用处约一到三页，终稿统一调版面（作者：投稿期刊未定，不按页数设计）。
+- **未做**：未提交；未训练；除 E1、E2 外未访问测试集。
+
+## 删除比较方法 PatchSTG · 2026-12-04（Claude，已入稿，未提交）
+
+- **作者决定**（转达导师，[D-20261204-REMOVE-PATCHSTG](../../DECISIONS.md)）：PatchSTG 不再作为比较方法，论文比较十个方法；相关实验图和数据一并更新。12-03 的工作（长时域删除、PatchSTG 加裁剪数值入表、每组一个代表、比例实验）由此被部分取代，记录见 [V6_CHANGELOG](../../../../paper/latex_neurips_20261020/notes/V6_CHANGELOG_CN.md) 12-03 与 12-04 两节。
+- **已完成**：表1–2、表A1–A5 去掉 PatchSTG，ALFNet 严格第一格124/132；导师工作簿 `results_nopatchstg_20261204/`。代表方法按原规则重算，主干组改为 STID；STID 的配对干预（验证集入稿，测试集为探索性结果）与比例实验（训练计划 `eadabec7`，测试计划 `3207b54e`）已完成；图3、4、5、7、8、A1 与表A8 重新生成；正文各处论断按新数字改写（明细见 changelog 12-04 第2–6条）。新增写作规则 R37。
+- **校验**：`make_tables.py --check`、`make_appendix.py --check`、`check_intro_baseline_tradeoff.py` 通过；`md_to_tex.py` 前确认 sections 与 06b3b51 的 md 生成结果一致；XeLaTeX 编译27页，PDF 在 `paper/latex_neurips_20261020/build/main_20261204.pdf`。`make_tables` 读取 2026-11 计划时的哈希问题已由 `scripts/patchstg_clip5_tables_20261203.py` 的 `accept_06b3b51()` 解决。
+- **引用**：作者答复“一并删除”，PatchSTG 论文的引用已从引言、3.3节、相关工作与参考文献中删除，md 参考文献重排为1–47（changelog 12-04 第9条，R37 已修正）。
+- **数据划分**：作者决定“先用测试集跑一下看看效果，若是效果也可以，那就改用测试集”。测试集下轨迹22/24、布局44/48最低，4.5、4.6、4.8节与图A1 已改用测试集（[D-20261204-INTERVENTIONS-TEST](../../DECISIONS.md)，changelog 12-04“改用测试集”一节）；划分是在两种结果都看过之后选定的，已在决定与 changelog 中记录。
+- **图7**：比例实验 ALFNet 最低13/20，低于 R20 的约80%；作者答复“留在正文”，图与正文不改动，R20 已补充。
+- **待作者决定**：无。
+- **未做**：未提交；未访问除上述计划之外的测试集；PatchSTG 的运行与结果仍保留在磁盘上。
+
+## PatchSTG 加梯度裁剪重训 · 2026-12-02（Claude，测试完成，待更新论文）
+
+- **事实**：导师指出表A9中 PatchSTG 的误差随时域变长而下降。核实后，原因是主实验 METR-LA PatchSTG 种子32的训练失败：训练损失第2轮起停在约5.9，最优轮次为0，验证 LifeAvg MAE 6.055；同一配置下种子42/52分别为4.972/5.100。官方代码有梯度裁剪（范数5），我们只对 PatchSTG 漏掉了。这次失败影响表1和表A1–A5中 METR-LA 的 PatchSTG 均值、表A9/A10的12步行，以及4.5/4.6/4.8节 METR-LA 代表基线的选取（STGCN 5.269 对 PatchSTG 6.055）。
+- **作者决定**（[D-20261202-PATCHSTG-CLIP5](../../DECISIONS.md)）：全部14次 PatchSTG 运行加梯度裁剪重训（4个数据集×3个种子，加 H24/H48），最多4个并行，不动显卡上其他同门的任务。
+- **已启动**：计划 `67b3e9d8`（[脚本](../../../../scripts/run_patchstg_clip_20261202.py)），预检6/6通过；队列 pid 1502668，2026-12-02 10:20 启动，日志在 `artifacts/experiments/patchstg_clip5_20261202/67b3e9d8…/logs/`。METR-LA 种子32先单独训练，5轮内训练损失降到首轮的0.85倍以下，才自动启动其余13次。
+- **门槛运行结果**：未过门槛（10:33 判定，5轮损失比0.885），其余13次暂停，未启动。种子32运行在11:34早停，共35轮，最优轮次24，验证 LifeAvg MAE 5.2065，最低训练损失3.449。前6轮训练损失在5.3到6.0之间，第6轮起正常下降。旧失败运行为6.055（最优轮次0），未裁剪的种子42/52为4.972/5.100。是否放开其余13次（训练设置不变），或改用官方完整设置（裁剪加 MultiStepLR），等作者决定。
+- **放开第二阶段（2026-12-03）**：作者要求先比较，若 ALFNet 仍最优则按原设置放开13次。比较只用验证集，未访问测试集。ALFNet 种子32在33格中全部优于加裁剪的 PatchSTG 种子32，最小差距为 Steady MAPE 的0.07%。Steady、Fault、Decay、Outage 的差距多在0.1%到4%，比旧种子42/52（多在5%到15%）窄。种子32验证集上，ALFNet 在13种方法中29/33格第一，另外4格输给 UIGNN 和 Merlin，与 PatchSTG 无关。新驱动脚本 [stage2](../../../../scripts/run_patchstg_clip_stage2_20261203.py) 复用第一阶段的计划、配置和训练函数，放行记录在 `RELEASE_STAGE2.json`。队列 pid 1955046，00:06 启动，状态见 `stage2_queue_status.json`。完成后用第一阶段的 `collect` 汇总14次结果。
+- **训练完成（2026-12-03 03:28）**：14/14 正常结束，`COMPLETE.json` 通过，未访问测试集。按验证集三种子均值的33格比较（旧→新 PatchSTG）：ALFNet 优于 PatchSTG 的格数，METR-LA 33→29，PEMS-BAY 29→33，PEMS04 33→24，PEMS08 33→33；ALFNet 在13种方法中第一的格数，29→25、25→29、30→21、31→31，共115→106/132。PatchSTG 的提升集中在已知节点场景：METR-LA 赢 Steady MAPE 和 Outage；PEMS04 赢 Steady、Fault、Decay（MAE/RMSE）和 Outage（领先17%到19%）。ALFNet 的 LifeAvg MAE 仍领先13%到20%。推断：测试后，引言和摘要中关于 Fault 的强调、“每个阶段 RMSE 都最低”，以及各数据集的第一格数可能需要改写。下一步是测试14个新权重，需作者授权。
+- **测试完成（2026-12-03，作者授权“授权测试”）**：测试计划 `52414cb9`（[脚本](../../../../scripts/test_patchstg_clip_20261203.py)）共15次评估，全部通过，验证回放最大差为0。长时域的配对起点与哈希与 cf13502e 一致。按论文11个方法计，ALFNet 第一的格数从121/132降到118/132：METR-LA 33，PEMS-BAY 30，PEMS04 **25**，PEMS08 30。PEMS04 上 PatchSTG 新赢 Steady RMSE、Fault MAE/RMSE 和 Outage 三项。LifeAvg 在四个数据集上仍然最低。长时域中，PatchSTG 的 LifeAvg 随时域单调上升（导师的问题一已解决），四小时的 Steady/Fault 仍是 PatchSTG 最低（问题二仍在）。受影响的论断、表格和图以及代表基线的变化，逐条列在 [TEST_CN](../../../../paper/latex_neurips_20261020/results_patchstg_clip5_20261203/TEST_CN.md)。正文、表格尚未修改，配对干预尚未重跑，未提交。[分析](../../../../artifacts/experiments/patchstg_clip5_20261202/67b3e9d84d23e7e624e0f280015fe42367fb31754a4f478c47ecad57442b210c/analysis/val_compare.json)
+- **尚未开始**：测试（需新的测试计划，每个新权重测一次）、长时域12/24/48步的配对测试、PEMS04/PEMS08（以及可能的 METR-LA）配对分析重做、表格与正文更新、附录A.5披露训练设置（常数学习率、梯度裁剪）。四小时 Steady/Fault 的引言措辞待作者决定。
+
 ## “延长预测时域”文字改写 · 2026-12-01（Claude）
 
 - **已完成**：按作者意见改写4.2节“延长预测时域”三段、图3图注与附录A.6的说明段和分析段。开头的问题与后文的比较对应，并写明五个基线的名称、各时域的模型分别训练、6,342个公共预测起点、起点之后的信息不输入模型。Codex 的开头建议部分采纳，逐条判定见 [changelog](../../../../paper/latex_neurips_20261020/notes/V6_CHANGELOG_CN.md) 当日条目。新增写作规则 R33、R34。

@@ -1,0 +1,142 @@
+{
+  "passed": true,
+  "plan_sha256": "3207b54e4cd87e72ecd10f1b5b075885048ce815c1ae05730de3421a8f401d07",
+  "checkpoint_sha256": "2813582ee41a6577774b5265b80e82b25e13122a79941eee731c61f97dde4a6c",
+  "dataset": "METRLA",
+  "model": "STID",
+  "seed": 32,
+  "unseen_count": 30,
+  "split": "test",
+  "table": {
+    "schema_version": 1,
+    "split": "test",
+    "note": "A development diagnostic on the validation split. Same shape as the reported tables on purpose; not a result.",
+    "aggregation": {
+      "row_metrics": "sum/count per cell (v4_metrics.row_metrics)",
+      "within_k": "mean inside calendar stratum, then 5/7-2/7 weighted",
+      "across_k": "equal-weight mean over evidence lengths",
+      "LifeAvg": "mean(Unseen, Steady, Join, Fault)",
+      "mape_denominator": "clamp(|target|, min=1e-06)",
+      "scale": "original units (normalised * std + mean)"
+    },
+    "main": {
+      "Unseen": {
+        "MAE": 7.1662910586448545,
+        "RMSE": 10.46961993078611,
+        "MAPE": 22.096968428639943,
+        "valid_target_count": 183850,
+        "origin_count": 1577,
+        "sample_count": 1577,
+        "finite": true
+      },
+      "Steady": {
+        "MAE": 3.634605612714179,
+        "RMSE": 5.957203053759033,
+        "MAPE": 10.404682176452871,
+        "valid_target_count": 207853,
+        "origin_count": 1579,
+        "sample_count": 1579,
+        "finite": true
+      },
+      "Join": {
+        "MAE": 4.212289202399513,
+        "RMSE": 6.832994777188624,
+        "MAPE": 10.996963982791478,
+        "valid_target_count": 182000,
+        "origin_count": 1569,
+        "sample_count": 1569,
+        "finite": true
+      },
+      "Fault": {
+        "MAE": 4.444491656464609,
+        "RMSE": 6.980174724116971,
+        "MAPE": 13.892952802158858,
+        "valid_target_count": 205337,
+        "origin_count": 1576,
+        "sample_count": 1576,
+        "finite": true
+      },
+      "LifeAvg": {
+        "MAE": 4.8644193825557895,
+        "RMSE": 7.559998121462684,
+        "MAPE": 14.347891847510787,
+        "valid_target_count": 779040,
+        "origin_count": 6301,
+        "sample_count": 6301,
+        "finite": true,
+        "derived_from": [
+          "Unseen",
+          "Steady",
+          "Join",
+          "Fault"
+        ]
+      }
+    },
+    "phase": {
+      "Cold": {
+        "MAE": 4.768141638090025,
+        "RMSE": 7.3964436332488335,
+        "MAPE": 12.722552614539968,
+        "valid_target_count": 15292,
+        "origin_count": 132,
+        "sample_count": 132,
+        "finite": true
+      },
+      "Warm": {
+        "MAE": 4.144140933085707,
+        "RMSE": 6.748189817644876,
+        "MAPE": 10.736313515301518,
+        "valid_target_count": 152006,
+        "origin_count": 1308,
+        "sample_count": 1308,
+        "finite": true
+      },
+      "Ready": {
+        "MAE": 4.337919459847072,
+        "RMSE": 7.117595516565887,
+        "MAPE": 11.87788002594257,
+        "valid_target_count": 14702,
+        "origin_count": 129,
+        "sample_count": 129,
+        "finite": true
+      },
+      "Onset": {
+        "MAE": 4.021972924029945,
+        "RMSE": 6.236671275831273,
+        "MAPE": 11.883149126864208,
+        "valid_target_count": 16527,
+        "origin_count": 127,
+        "sample_count": 127,
+        "finite": true
+      },
+      "Decay": {
+        "MAE": 4.457004904799819,
+        "RMSE": 7.005841861092007,
+        "MAPE": 13.980421964452862,
+        "valid_target_count": 171754,
+        "origin_count": 1318,
+        "sample_count": 1318,
+        "finite": true
+      },
+      "Outage": {
+        "MAE": 4.741877905547169,
+        "RMSE": 7.467006802652301,
+        "MAPE": 15.028064854513447,
+        "valid_target_count": 17056,
+        "origin_count": 131,
+        "sample_count": 131,
+        "finite": true
+      }
+    }
+  },
+  "scaler": {
+    "mean": 58.467403844351935,
+    "std": 12.82446324425304,
+    "fitted_on": "train window, training-known nodes only",
+    "n_values": 3362745
+  },
+  "test_exposure_hash": "4d23063681775e8a69e8e99c779e387fe31bf8f697ec208ae54f2d229a35fa0a",
+  "test_samples": 6378,
+  "evaluation_runtime_seed": 2589390587,
+  "validation_replay_max_abs_difference": 0.0
+}

@@ -1,0 +1,916 @@
+{
+  "kind": "ratio_patchstg_clip5_test_20261203",
+  "test_authorized": true,
+  "authority": "2026-12-03 user: replace the representative of the backbone group by one method chosen on overall validation performance (PatchSTG) and update every affected experiment and figure; train the three ratio pools and test each checkpoint once; test numbers are never used for selection or reruns.",
+  "training_plan": "configs/paper/ratio_patchstg_clip5_20261203/plan.json",
+  "training_plan_sha256": "09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee",
+  "entries": {
+    "METRLA_PatchSTG_u30": {
+      "path": "configs/paper/patchstg_clip5_20261202/METRLA_PatchSTG.yaml",
+      "sha256": "ee8de6161ed57356ea8423a19d033d73294eaa847e929c4630ecf21ce5e2ca8d",
+      "dataset": "METRLA",
+      "model": "PatchSTG",
+      "seed": 32,
+      "unseen_count": 30,
+      "kind": "baseline",
+      "label": "PatchSTG",
+      "study_context": null,
+      "pred_len": 12,
+      "report": "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u30/METRLA/PatchSTG/ee8de6161ed57356/seed32/run_report.json",
+      "checkpoint": "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u30/METRLA/PatchSTG/ee8de6161ed57356/seed32/best.pt",
+      "checkpoint_sha256": "b11b1a2dc9a4085b843154705a9b585f4d203501f57b329c5077ff5237e4cfa3",
+      "best_epoch": 16,
+      "epochs_run": 27,
+      "table": {
+        "schema_version": 1,
+        "development_validation_only": true,
+        "split": "validation",
+        "note": "A development diagnostic on the validation split. Same shape as the reported tables on purpose; not a result.",
+        "aggregation": {
+          "row_metrics": "sum/count per cell (v4_metrics.row_metrics)",
+          "within_k": "mean inside calendar stratum, then 5/7-2/7 weighted",
+          "across_k": "equal-weight mean over evidence lengths",
+          "LifeAvg": "mean(Unseen, Steady, Join, Fault)",
+          "mape_denominator": "clamp(|target|, min=1e-06)",
+          "scale": "original units (normalised * std + mean)"
+        },
+        "main": {
+          "Unseen": {
+            "MAE": 6.956609079991797,
+            "RMSE": 9.590694234668915,
+            "MAPE": 23.54614687026308,
+            "valid_target_count": 196307,
+            "origin_count": 1673,
+            "sample_count": 1673,
+            "finite": true
+          },
+          "Steady": {
+            "MAE": 3.396418389529096,
+            "RMSE": 5.555630430777166,
+            "MAPE": 9.147184800496134,
+            "valid_target_count": 222820,
+            "origin_count": 1677,
+            "sample_count": 1677,
+            "finite": true
+          },
+          "Join": {
+            "MAE": 4.826952336754352,
+            "RMSE": 7.190310359773149,
+            "MAPE": 15.53693902544331,
+            "valid_target_count": 192441,
+            "origin_count": 1675,
+            "sample_count": 1675,
+            "finite": true
+          },
+          "Fault": {
+            "MAE": 4.095030838326074,
+            "RMSE": 6.6278838178960235,
+            "MAPE": 11.683650515651337,
+            "valid_target_count": 216767,
+            "origin_count": 1671,
+            "sample_count": 1671,
+            "finite": true
+          },
+          "LifeAvg": {
+            "MAE": 4.81875266115033,
+            "RMSE": 7.2411297107788135,
+            "MAPE": 14.978480302963465,
+            "valid_target_count": 828335,
+            "origin_count": 6696,
+            "sample_count": 6696,
+            "finite": true,
+            "derived_from": [
+              "Unseen",
+              "Steady",
+              "Join",
+              "Fault"
+            ]
+          }
+        },
+        "phase": {
+          "Cold": {
+            "MAE": 5.510342456291315,
+            "RMSE": 7.856881421226705,
+            "MAPE": 18.32504014193676,
+            "valid_target_count": 16134,
+            "origin_count": 140,
+            "sample_count": 140,
+            "finite": true
+          },
+          "Warm": {
+            "MAE": 4.75145033580871,
+            "RMSE": 7.084802352509577,
+            "MAPE": 15.219687113921958,
+            "valid_target_count": 160214,
+            "origin_count": 1395,
+            "sample_count": 1395,
+            "finite": true
+          },
+          "Ready": {
+            "MAE": 4.8985822266738035,
+            "RMSE": 7.578819370955318,
+            "MAPE": 15.921357024163402,
+            "valid_target_count": 16093,
+            "origin_count": 140,
+            "sample_count": 140,
+            "finite": true
+          },
+          "Onset": {
+            "MAE": 3.719900282078693,
+            "RMSE": 6.183962975536572,
+            "MAPE": 10.061355442579709,
+            "valid_target_count": 17598,
+            "origin_count": 138,
+            "sample_count": 138,
+            "finite": true
+          },
+          "Decay": {
+            "MAE": 4.144509794714348,
+            "RMSE": 6.69104155717365,
+            "MAPE": 11.965073692869346,
+            "valid_target_count": 181458,
+            "origin_count": 1395,
+            "sample_count": 1395,
+            "finite": true
+          },
+          "Outage": {
+            "MAE": 3.9753718306907153,
+            "RMSE": 6.440227267479212,
+            "MAPE": 10.491713816542871,
+            "valid_target_count": 17711,
+            "origin_count": 138,
+            "sample_count": 138,
+            "finite": true
+          }
+        }
+      },
+      "train_skipped": 0,
+      "nonfinite_gradient_steps": [],
+      "context": {
+        "known": 177,
+        "validation_unseen": 15,
+        "train_exposure_hash": "51b0a5f769ec55add2e7fa0c27a233e94a3e4318faecb0e9143d2d2a678256f8",
+        "validation_exposure_hash": "201fb6703d56663765653ea6f277bbf6f2066a5bacd03a636b9a87791ad57e0e"
+      },
+      "train_loss_first": 5.810917461334836,
+      "train_loss_min": 3.415847452746282,
+      "clipped_step_fraction": 0.9979841742636218,
+      "epoch": 16
+    },
+    "METRLA_PatchSTG_u70": {
+      "path": "configs/paper/patchstg_clip5_20261202/METRLA_PatchSTG.yaml",
+      "sha256": "ee8de6161ed57356ea8423a19d033d73294eaa847e929c4630ecf21ce5e2ca8d",
+      "dataset": "METRLA",
+      "model": "PatchSTG",
+      "seed": 32,
+      "unseen_count": 70,
+      "kind": "baseline",
+      "label": "PatchSTG",
+      "study_context": null,
+      "pred_len": 12,
+      "report": "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u70/METRLA/PatchSTG/ee8de6161ed57356/seed32/run_report.json",
+      "checkpoint": "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u70/METRLA/PatchSTG/ee8de6161ed57356/seed32/best.pt",
+      "checkpoint_sha256": "7cbbddad0b2c9e9971aa15a72f4273891f428e7dfea2f2475efcaf839afa8011",
+      "best_epoch": 21,
+      "epochs_run": 32,
+      "table": {
+        "schema_version": 1,
+        "development_validation_only": true,
+        "split": "validation",
+        "note": "A development diagnostic on the validation split. Same shape as the reported tables on purpose; not a result.",
+        "aggregation": {
+          "row_metrics": "sum/count per cell (v4_metrics.row_metrics)",
+          "within_k": "mean inside calendar stratum, then 5/7-2/7 weighted",
+          "across_k": "equal-weight mean over evidence lengths",
+          "LifeAvg": "mean(Unseen, Steady, Join, Fault)",
+          "mape_denominator": "clamp(|target|, min=1e-06)",
+          "scale": "original units (normalised * std + mean)"
+        },
+        "main": {
+          "Unseen": {
+            "MAE": 7.194050177055314,
+            "RMSE": 10.237820395145198,
+            "MAPE": 19.208242007328703,
+            "valid_target_count": 224087,
+            "origin_count": 1673,
+            "sample_count": 1673,
+            "finite": true
+          },
+          "Steady": {
+            "MAE": 3.2608104410146974,
+            "RMSE": 5.380346450342956,
+            "MAPE": 9.183558543782251,
+            "valid_target_count": 222278,
+            "origin_count": 1677,
+            "sample_count": 1677,
+            "finite": true
+          },
+          "Join": {
+            "MAE": 4.977366630136639,
+            "RMSE": 7.442730235771009,
+            "MAPE": 13.226043814884655,
+            "valid_target_count": 219325,
+            "origin_count": 1675,
+            "sample_count": 1675,
+            "finite": true
+          },
+          "Fault": {
+            "MAE": 3.881261852147256,
+            "RMSE": 6.326042399944375,
+            "MAPE": 12.311716185400423,
+            "valid_target_count": 216503,
+            "origin_count": 1671,
+            "sample_count": 1671,
+            "finite": true
+          },
+          "LifeAvg": {
+            "MAE": 4.828372275088476,
+            "RMSE": 7.346734870300884,
+            "MAPE": 13.482390137849007,
+            "valid_target_count": 882193,
+            "origin_count": 6696,
+            "sample_count": 6696,
+            "finite": true,
+            "derived_from": [
+              "Unseen",
+              "Steady",
+              "Join",
+              "Fault"
+            ]
+          }
+        },
+        "phase": {
+          "Cold": {
+            "MAE": 5.635614220961538,
+            "RMSE": 8.007537435643462,
+            "MAPE": 14.162967809885565,
+            "valid_target_count": 18423,
+            "origin_count": 140,
+            "sample_count": 140,
+            "finite": true
+          },
+          "Warm": {
+            "MAE": 4.906320262281935,
+            "RMSE": 7.361741491984931,
+            "MAPE": 13.131684562100514,
+            "valid_target_count": 182615,
+            "origin_count": 1395,
+            "sample_count": 1395,
+            "finite": true
+          },
+          "Ready": {
+            "MAE": 5.029582717858769,
+            "RMSE": 7.687810473759328,
+            "MAPE": 13.232712347725139,
+            "valid_target_count": 18287,
+            "origin_count": 140,
+            "sample_count": 140,
+            "finite": true
+          },
+          "Onset": {
+            "MAE": 3.726599975382589,
+            "RMSE": 6.195981123268738,
+            "MAPE": 11.241716286822108,
+            "valid_target_count": 17593,
+            "origin_count": 138,
+            "sample_count": 138,
+            "finite": true
+          },
+          "Decay": {
+            "MAE": 3.887601593955406,
+            "RMSE": 6.332777054783343,
+            "MAPE": 12.379898823169265,
+            "valid_target_count": 181223,
+            "origin_count": 1395,
+            "sample_count": 1395,
+            "finite": true
+          },
+          "Outage": {
+            "MAE": 3.9725263108304274,
+            "RMSE": 6.388757128230331,
+            "MAPE": 12.699889706290321,
+            "valid_target_count": 17687,
+            "origin_count": 138,
+            "sample_count": 138,
+            "finite": true
+          }
+        }
+      },
+      "train_skipped": 0,
+      "nonfinite_gradient_steps": [],
+      "context": {
+        "known": 137,
+        "validation_unseen": 35,
+        "train_exposure_hash": "84ea63657d344e598bac2bc62d79e52d9e657ac2703ff7d17621e4ebd880c311",
+        "validation_exposure_hash": "a17ebcf9c9d15912083b2a9dbb94f3748f56945ba0c8c94f2375e871e3d2dc28"
+      },
+      "train_loss_first": 5.758984637589691,
+      "train_loss_min": 3.385617247739524,
+      "clipped_step_fraction": 0.9997715272136475,
+      "epoch": 21
+    },
+    "METRLA_PatchSTG_u90": {
+      "path": "configs/paper/patchstg_clip5_20261202/METRLA_PatchSTG.yaml",
+      "sha256": "ee8de6161ed57356ea8423a19d033d73294eaa847e929c4630ecf21ce5e2ca8d",
+      "dataset": "METRLA",
+      "model": "PatchSTG",
+      "seed": 32,
+      "unseen_count": 90,
+      "kind": "baseline",
+      "label": "PatchSTG",
+      "study_context": null,
+      "pred_len": 12,
+      "report": "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u90/METRLA/PatchSTG/ee8de6161ed57356/seed32/run_report.json",
+      "checkpoint": "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u90/METRLA/PatchSTG/ee8de6161ed57356/seed32/best.pt",
+      "checkpoint_sha256": "ab114d286d9272cb9879ce01545c36f3280b14ba4a8af573875dbe03546a6315",
+      "best_epoch": 38,
+      "epochs_run": 49,
+      "table": {
+        "schema_version": 1,
+        "development_validation_only": true,
+        "split": "validation",
+        "note": "A development diagnostic on the validation split. Same shape as the reported tables on purpose; not a result.",
+        "aggregation": {
+          "row_metrics": "sum/count per cell (v4_metrics.row_metrics)",
+          "within_k": "mean inside calendar stratum, then 5/7-2/7 weighted",
+          "across_k": "equal-weight mean over evidence lengths",
+          "LifeAvg": "mean(Unseen, Steady, Join, Fault)",
+          "mape_denominator": "clamp(|target|, min=1e-06)",
+          "scale": "original units (normalised * std + mean)"
+        },
+        "main": {
+          "Unseen": {
+            "MAE": 7.994858580052525,
+            "RMSE": 11.323592255795905,
+            "MAPE": 24.204541519430798,
+            "valid_target_count": 222795,
+            "origin_count": 1673,
+            "sample_count": 1673,
+            "finite": true
+          },
+          "Steady": {
+            "MAE": 3.1980911946655937,
+            "RMSE": 5.271047758239925,
+            "MAPE": 8.966963670228989,
+            "valid_target_count": 222446,
+            "origin_count": 1677,
+            "sample_count": 1677,
+            "finite": true
+          },
+          "Join": {
+            "MAE": 5.2632117576075705,
+            "RMSE": 7.81430953729635,
+            "MAPE": 15.004886959303526,
+            "valid_target_count": 217677,
+            "origin_count": 1675,
+            "sample_count": 1675,
+            "finite": true
+          },
+          "Fault": {
+            "MAE": 3.7192571274686266,
+            "RMSE": 6.119643136892802,
+            "MAPE": 11.790043734732178,
+            "valid_target_count": 215970,
+            "origin_count": 1671,
+            "sample_count": 1671,
+            "finite": true
+          },
+          "LifeAvg": {
+            "MAE": 5.043854664948579,
+            "RMSE": 7.632148172056246,
+            "MAPE": 14.991608970923872,
+            "valid_target_count": 878888,
+            "origin_count": 6696,
+            "sample_count": 6696,
+            "finite": true,
+            "derived_from": [
+              "Unseen",
+              "Steady",
+              "Join",
+              "Fault"
+            ]
+          }
+        },
+        "phase": {
+          "Cold": {
+            "MAE": 5.858676463121369,
+            "RMSE": 8.44060007039729,
+            "MAPE": 15.982281006413954,
+            "valid_target_count": 18255,
+            "origin_count": 140,
+            "sample_count": 140,
+            "finite": true
+          },
+          "Warm": {
+            "MAE": 5.198339066096921,
+            "RMSE": 7.72933070704011,
+            "MAPE": 14.831307806511234,
+            "valid_target_count": 181325,
+            "origin_count": 1395,
+            "sample_count": 1395,
+            "finite": true
+          },
+          "Ready": {
+            "MAE": 5.316473967200276,
+            "RMSE": 8.037807306757816,
+            "MAPE": 15.763284440116045,
+            "valid_target_count": 18097,
+            "origin_count": 140,
+            "sample_count": 140,
+            "finite": true
+          },
+          "Onset": {
+            "MAE": 3.4332254706899556,
+            "RMSE": 5.6071013666777825,
+            "MAPE": 11.77951225401591,
+            "valid_target_count": 17556,
+            "origin_count": 138,
+            "sample_count": 138,
+            "finite": true
+          },
+          "Decay": {
+            "MAE": 3.733836396023052,
+            "RMSE": 6.155868714514556,
+            "MAPE": 11.75477965918434,
+            "valid_target_count": 180794,
+            "origin_count": 1395,
+            "sample_count": 1395,
+            "finite": true
+          },
+          "Outage": {
+            "MAE": 3.8594960987030458,
+            "RMSE": 6.269929130890282,
+            "MAPE": 12.153215970926798,
+            "valid_target_count": 17620,
+            "origin_count": 138,
+            "sample_count": 138,
+            "finite": true
+          }
+        }
+      },
+      "train_skipped": 0,
+      "nonfinite_gradient_steps": [],
+      "context": {
+        "known": 117,
+        "validation_unseen": 45,
+        "train_exposure_hash": "31d3507c63c366d4a7e51033e3ddea0b12867f88550b43a0481778ce8880e1e9",
+        "validation_exposure_hash": "b8091afdded5bac7484a13eb6ec21e056e0c27535670d91eddedcd897cab7466"
+      },
+      "train_loss_first": 5.690575038195624,
+      "train_loss_min": 3.2857327964807506,
+      "clipped_step_fraction": 0.9976955851390109,
+      "epoch": 38
+    }
+  },
+  "reuse": {
+    "METRLA_PatchSTG_u50": {
+      "dataset": "METRLA",
+      "model": "PatchSTG",
+      "seed": 32,
+      "unseen_count": 50,
+      "config": "configs/paper/patchstg_clip5_20261202/METRLA_PatchSTG.yaml",
+      "config_sha256": "ee8de6161ed57356ea8423a19d033d73294eaa847e929c4630ecf21ce5e2ca8d",
+      "checkpoint": "artifacts/experiments/patchstg_clip5_20261202/67b3e9d84d23e7e624e0f280015fe42367fb31754a4f478c47ecad57442b210c/runs/METRLA_PatchSTG_seed32/METRLA/PatchSTG/ee8de6161ed57356/seed32/best.pt",
+      "checkpoint_sha256": "1140c58c9cadf657e04c775156fdefb654a280c1afab9e554298b81df67735b2",
+      "epoch": 24,
+      "validation_table": {
+        "schema_version": 1,
+        "development_validation_only": true,
+        "split": "validation",
+        "note": "A development diagnostic on the validation split. Same shape as the reported tables on purpose; not a result.",
+        "aggregation": {
+          "row_metrics": "sum/count per cell (v4_metrics.row_metrics)",
+          "within_k": "mean inside calendar stratum, then 5/7-2/7 weighted",
+          "across_k": "equal-weight mean over evidence lengths",
+          "LifeAvg": "mean(Unseen, Steady, Join, Fault)",
+          "mape_denominator": "clamp(|target|, min=1e-06)",
+          "scale": "original units (normalised * std + mean)"
+        },
+        "main": {
+          "Unseen": {
+            "MAE": 8.148349178863025,
+            "RMSE": 11.406565858067223,
+            "MAPE": 25.03117814654057,
+            "valid_target_count": 219712,
+            "origin_count": 1673,
+            "sample_count": 1673,
+            "finite": true
+          },
+          "Steady": {
+            "MAE": 3.424775688207891,
+            "RMSE": 5.59667194581093,
+            "MAPE": 9.504108096549345,
+            "valid_target_count": 222689,
+            "origin_count": 1677,
+            "sample_count": 1677,
+            "finite": true
+          },
+          "Join": {
+            "MAE": 5.240229945721231,
+            "RMSE": 7.7870880599653605,
+            "MAPE": 16.249738531245974,
+            "valid_target_count": 215308,
+            "origin_count": 1675,
+            "sample_count": 1675,
+            "finite": true
+          },
+          "Fault": {
+            "MAE": 4.012658794544158,
+            "RMSE": 6.462781657358484,
+            "MAPE": 11.732849299101412,
+            "valid_target_count": 216488,
+            "origin_count": 1671,
+            "sample_count": 1671,
+            "finite": true
+          },
+          "LifeAvg": {
+            "MAE": 5.206503401834077,
+            "RMSE": 7.813276880300499,
+            "MAPE": 15.629468518359324,
+            "valid_target_count": 874197,
+            "origin_count": 6696,
+            "sample_count": 6696,
+            "finite": true,
+            "derived_from": [
+              "Unseen",
+              "Steady",
+              "Join",
+              "Fault"
+            ]
+          }
+        },
+        "phase": {
+          "Cold": {
+            "MAE": 6.11616651750316,
+            "RMSE": 8.801102323094248,
+            "MAPE": 20.094283161875353,
+            "valid_target_count": 17928,
+            "origin_count": 140,
+            "sample_count": 140,
+            "finite": true
+          },
+          "Warm": {
+            "MAE": 5.175871734973335,
+            "RMSE": 7.700769682769021,
+            "MAPE": 16.050777011547854,
+            "valid_target_count": 179432,
+            "origin_count": 1395,
+            "sample_count": 1395,
+            "finite": true
+          },
+          "Ready": {
+            "MAE": 5.00787548141827,
+            "RMSE": 7.63625756879985,
+            "MAPE": 14.394809097597829,
+            "valid_target_count": 17948,
+            "origin_count": 140,
+            "sample_count": 140,
+            "finite": true
+          },
+          "Onset": {
+            "MAE": 3.5015756773707363,
+            "RMSE": 5.825311159452302,
+            "MAPE": 10.299468846503089,
+            "valid_target_count": 17500,
+            "origin_count": 138,
+            "sample_count": 138,
+            "finite": true
+          },
+          "Decay": {
+            "MAE": 4.040117333677978,
+            "RMSE": 6.479466880162143,
+            "MAPE": 11.836664942176188,
+            "valid_target_count": 181301,
+            "origin_count": 1395,
+            "sample_count": 1395,
+            "finite": true
+          },
+          "Outage": {
+            "MAE": 4.249156520379377,
+            "RMSE": 6.933399927228063,
+            "MAPE": 12.128073320951971,
+            "valid_target_count": 17687,
+            "origin_count": 138,
+            "sample_count": 138,
+            "finite": true
+          }
+        }
+      },
+      "test_table": {
+        "schema_version": 1,
+        "split": "test",
+        "note": "A development diagnostic on the validation split. Same shape as the reported tables on purpose; not a result.",
+        "aggregation": {
+          "row_metrics": "sum/count per cell (v4_metrics.row_metrics)",
+          "within_k": "mean inside calendar stratum, then 5/7-2/7 weighted",
+          "across_k": "equal-weight mean over evidence lengths",
+          "LifeAvg": "mean(Unseen, Steady, Join, Fault)",
+          "mape_denominator": "clamp(|target|, min=1e-06)",
+          "scale": "original units (normalised * std + mean)"
+        },
+        "main": {
+          "Unseen": {
+            "MAE": 7.085685359435662,
+            "RMSE": 10.151503242843303,
+            "MAPE": 16.830188936779063,
+            "valid_target_count": 210996,
+            "origin_count": 1577,
+            "sample_count": 1577,
+            "finite": true
+          },
+          "Steady": {
+            "MAE": 3.5231104866176213,
+            "RMSE": 5.78067216389289,
+            "MAPE": 10.132225227778758,
+            "valid_target_count": 207434,
+            "origin_count": 1579,
+            "sample_count": 1579,
+            "finite": true
+          },
+          "Join": {
+            "MAE": 4.500421946046116,
+            "RMSE": 7.038091909415908,
+            "MAPE": 11.841364569660557,
+            "valid_target_count": 208767,
+            "origin_count": 1569,
+            "sample_count": 1569,
+            "finite": true
+          },
+          "Fault": {
+            "MAE": 3.9227483115045483,
+            "RMSE": 6.34405044032068,
+            "MAPE": 11.70605638642634,
+            "valid_target_count": 205169,
+            "origin_count": 1576,
+            "sample_count": 1576,
+            "finite": true
+          },
+          "LifeAvg": {
+            "MAE": 4.757991525900987,
+            "RMSE": 7.328579439118195,
+            "MAPE": 12.627458780161179,
+            "valid_target_count": 832366,
+            "origin_count": 6301,
+            "sample_count": 6301,
+            "finite": true,
+            "derived_from": [
+              "Unseen",
+              "Steady",
+              "Join",
+              "Fault"
+            ]
+          }
+        },
+        "phase": {
+          "Cold": {
+            "MAE": 4.606268523059386,
+            "RMSE": 7.03400752806096,
+            "MAPE": 11.716136528977982,
+            "valid_target_count": 17510,
+            "origin_count": 132,
+            "sample_count": 132,
+            "finite": true
+          },
+          "Warm": {
+            "MAE": 4.522116127682464,
+            "RMSE": 7.084715168510106,
+            "MAPE": 11.976050821110254,
+            "valid_target_count": 174394,
+            "origin_count": 1308,
+            "sample_count": 1308,
+            "finite": true
+          },
+          "Ready": {
+            "MAE": 4.177633552669362,
+            "RMSE": 6.575943699828851,
+            "MAPE": 10.619730095846162,
+            "valid_target_count": 16863,
+            "origin_count": 129,
+            "sample_count": 129,
+            "finite": true
+          },
+          "Onset": {
+            "MAE": 4.003446154951127,
+            "RMSE": 6.3570370497130595,
+            "MAPE": 12.016657920785056,
+            "valid_target_count": 16419,
+            "origin_count": 127,
+            "sample_count": 127,
+            "finite": true
+          },
+          "Decay": {
+            "MAE": 3.8791676410996674,
+            "RMSE": 6.275115055472884,
+            "MAPE": 11.611899486293135,
+            "valid_target_count": 171757,
+            "origin_count": 1318,
+            "sample_count": 1318,
+            "finite": true
+          },
+          "Outage": {
+            "MAE": 4.2778571721067795,
+            "RMSE": 7.0204176794062585,
+            "MAPE": 12.33702385339966,
+            "valid_target_count": 16993,
+            "origin_count": 131,
+            "sample_count": 131,
+            "finite": true
+          }
+        }
+      },
+      "source_plans": {
+        "training": "67b3e9d84d23e7e624e0f280015fe42367fb31754a4f478c47ecad57442b210c",
+        "test": "52414cb9cce2a92ca062bb21dca232771906646480d33eb15ee397242b723ea0"
+      }
+    }
+  },
+  "pools": {
+    "30": {
+      "count": 30,
+      "ratio": 0.14492753623188406,
+      "known": 177,
+      "validation_unseen": [
+        64,
+        66,
+        70,
+        77,
+        84,
+        85,
+        89,
+        95,
+        100,
+        108,
+        131,
+        138,
+        139,
+        185,
+        193
+      ],
+      "test_unseen_count": 15,
+      "unseen_sha256": "1327ff73f1fb948e43758050a344615b17ca4eb525e9f23cfbadc57cec662228",
+      "manifest": "configs/paper/ratio_20261112/u30/METRLA_run_manifest.json",
+      "trained": true
+    },
+    "50": {
+      "count": 50,
+      "ratio": 0.24154589371980675,
+      "known": 157,
+      "validation_unseen": [
+        0,
+        36,
+        37,
+        44,
+        47,
+        52,
+        55,
+        61,
+        64,
+        70,
+        77,
+        85,
+        95,
+        98,
+        100,
+        114,
+        138,
+        139,
+        143,
+        164,
+        166,
+        167,
+        179,
+        193,
+        202
+      ],
+      "test_unseen_count": 25,
+      "unseen_sha256": "d1f4ea2914fbac56436370a890e687605f11a6e61a94f1c951721860b08e17f9",
+      "manifest": "configs/paper/v4_data_manifests/METRLA_run_manifest.json",
+      "trained": false
+    },
+    "70": {
+      "count": 70,
+      "ratio": 0.33816425120772947,
+      "known": 137,
+      "validation_unseen": [
+        0,
+        2,
+        18,
+        34,
+        41,
+        42,
+        47,
+        52,
+        55,
+        66,
+        70,
+        72,
+        78,
+        82,
+        83,
+        85,
+        86,
+        90,
+        95,
+        100,
+        114,
+        129,
+        130,
+        131,
+        134,
+        135,
+        139,
+        140,
+        164,
+        166,
+        167,
+        179,
+        185,
+        192,
+        206
+      ],
+      "test_unseen_count": 35,
+      "unseen_sha256": "9f5c1bc30480865738c888db7ce36b84f4135b55ae36ab5c723e4fa02eaf3624",
+      "manifest": "configs/paper/ratio_20261112/u70/METRLA_run_manifest.json",
+      "trained": true
+    },
+    "90": {
+      "count": 90,
+      "ratio": 0.43478260869565216,
+      "known": 117,
+      "validation_unseen": [
+        0,
+        2,
+        6,
+        16,
+        31,
+        36,
+        37,
+        43,
+        44,
+        47,
+        48,
+        51,
+        55,
+        61,
+        67,
+        70,
+        77,
+        82,
+        85,
+        92,
+        94,
+        95,
+        98,
+        99,
+        102,
+        109,
+        116,
+        129,
+        131,
+        138,
+        139,
+        140,
+        142,
+        150,
+        164,
+        166,
+        167,
+        179,
+        180,
+        182,
+        183,
+        185,
+        194,
+        203,
+        206
+      ],
+      "test_unseen_count": 45,
+      "unseen_sha256": "0dc0f8d9968a7d2911e425ab35a5e4a17d195ec9cc1e515387fa1196887af9e8",
+      "manifest": "configs/paper/ratio_20261112/u90/METRLA_run_manifest.json",
+      "trained": true
+    }
+  },
+  "old_ratio_test_plan": "3ee8c1aca23119681c1dd78aa4d18c2faa8150d99e311949622e8de018d06e43",
+  "kept_models": [
+    "ALFNet",
+    "MoGERNN",
+    "Merlin",
+    "STBP"
+  ],
+  "max_concurrent": 3,
+  "procedure": "scripts/test_ratio_20261113.py worker, unchanged, with this plan",
+  "files": {
+    "artifacts/evaluation/ratio_test_20261113/3ee8c1aca23119681c1dd78aa4d18c2faa8150d99e311949622e8de018d06e43/test_results.json": "f85896a9fe6ef915bd2e1406e0136665099eb6edc24ee876cecaca7b40b787df",
+    "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/COMPLETE.json": "9da2712d160a1f61409c49667095db313040fb7355f41caceb11db021a7c7f64",
+    "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u30/METRLA/PatchSTG/ee8de6161ed57356/seed32/best.pt": "b11b1a2dc9a4085b843154705a9b585f4d203501f57b329c5077ff5237e4cfa3",
+    "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u30/METRLA/PatchSTG/ee8de6161ed57356/seed32/run_report.json": "6dee4c72aa7adeb4ee0dbff32c5d7c47decc6c009e7ce30c4c4aebcda5c7441e",
+    "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u70/METRLA/PatchSTG/ee8de6161ed57356/seed32/best.pt": "7cbbddad0b2c9e9971aa15a72f4273891f428e7dfea2f2475efcaf839afa8011",
+    "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u70/METRLA/PatchSTG/ee8de6161ed57356/seed32/run_report.json": "c190b3ae9730a4f315038508989235c86089377caa1c617b00e54d31fcac3103",
+    "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u90/METRLA/PatchSTG/ee8de6161ed57356/seed32/best.pt": "ab114d286d9272cb9879ce01545c36f3280b14ba4a8af573875dbe03546a6315",
+    "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/runs/METRLA_PatchSTG_u90/METRLA/PatchSTG/ee8de6161ed57356/seed32/run_report.json": "94cffd08e5704dc5e1cd76a782a1b5903052e7a49deeb6b3813c9f8eb3fee037",
+    "artifacts/experiments/ratio_patchstg_clip5_20261203/09ed7d63e986807984b8474bb480aa5fbf7502609c6d978b60964fbd009cc5ee/validation_results.json": "24a1940973c507b15b9c6a4193b379c49819cb1d4b098c3fd23fecc914f574d2",
+    "configs/paper/ratio_patchstg_clip5_20261203/plan.json": "df623592e7c53b1568545b39d188921f7b33c89b0acfe69ddf4209909df033d2",
+    "scripts/ratio_patchstg_clip_20261203.py": "229acf08b57aaa8284fd5d92a356d02757f364b14e8976d291df95d9e53fe9c1"
+  },
+  "plan_sha256": "59dc638efec226cfcc2f380f8f9f50bec9c72d4da54d04371ef321b67eba862b"
+}

@@ -10,9 +10,14 @@ Only saved tables/JSON/CSV are read; nothing is trained or evaluated. Ranking ma
 each dataset/metric column of the displayed rows.
 
 Tables 1-2 (main comparison): test set, mean ± sample std (ddof=1) over seeds
-32/42/52 of the frozen three-seed studies, per scenario (Unseen/Steady/Join/Fault),
-each cell "MAE / RMSE / MAPE" (LifeAvg and the phases are in the appendix tables,
-_scripts/make_appendix.py). Table 3 (ablation): seed 32, LifeAvg, five ablations.
+32/42/52 of the frozen three-seed studies, per scenario (Unseen/Steady/Join/Fault) and their
+equal-weight average LifeAvg (moved here from appendix Table A1 on 2026-12-05), each cell
+"MAE / RMSE / MAPE"; the phases are drawn in Figure 3 (phase_gain_3seed.csv).
+Table 4 (ablation, Section 4.4): seed 32, LifeAvg, five ablations.
+Table 3 (2026-12-05, Section 4.2, former appendix Table A9): four observation states in the same window, test, seed 32,
+ALFNet + the four group representatives (scripts/neighbor_mixed_states_20261205.py); MAE of the four target
+groups and the three metrics of their equal-weight average. The RMSE/MAPE of the single groups are left out to
+keep the table one column wide (author, 2026-12-05); they stay in tables/app_mixed.tex (make_appendix.py).
 `--write-md` replaces the HTML tables of the Chinese v6 draft with the generated
 ones; `--check` verifies that the draft contains exactly the generated HTML.
 """
@@ -34,19 +39,21 @@ DISPLAY = {"METRLA": "METR-LA", "PEMSBAY": "PEMS-BAY", "PEMS04": "PEMS04", "PEMS
 METRICS = ["MAE", "RMSE", "MAPE"]
 SEEDS = (32, 42, 52)
 SCENARIOS = ["Unseen", "Steady", "Join", "Fault", "LifeAvg"]
-MAIN_SCENARIOS = SCENARIOS[:4]  # columns of Tables 1-2; LifeAvg is reported in the appendix
+MAIN_SCENARIOS = SCENARIOS  # columns of Tables 1-2 (LifeAvg last, 2026-12-05)
 PHASES = ["Cold", "Warm", "Ready", "Onset", "Decay", "Outage"]
 # Comparison methods grouped as in Section 2 (chronological inside a group); label = venue, year.
 GROUPS = [
     ("未观测位置的归纳预测", [("MoGERNN", "TR-C, 2025"), ("SLPF", "TMLR, 2025")]),
     ("不完整观测下的预测", [("GinAR", "KDD, 2024"), ("Merlin", "KDD, 2025")]),
     ("传感网络变化与跨路网泛化", [("STONE", "KDD, 2024"), ("MCPST", "arXiv, 2026"), ("STBP", "ICLR, 2026")]),
-    ("时空预测主干", [("STGCN", "IJCAI, 2018"), ("STID", "CIKM, 2022"), ("PatchSTG", "KDD, 2025"),
-                ("MetaDG", "AAAI, 2026")]),
-]
+    ("时空预测主干", [("STGCN", "IJCAI, 2018"), ("STID", "CIKM, 2022"), ("MetaDG", "AAAI, 2026")]),
+]  # PatchSTG removed from the comparison methods (user, 2026-12-04); its records are no longer read for display
 BASELINES = [m for _, members in GROUPS for m, _ in members]
 VENUE = {m: v for _, members in GROUPS for m, v in members}
 MAIN_TABLES = [("main_speed", ["METRLA", "PEMSBAY"]), ("main_flow", ["PEMS04", "PEMS08"])]
+MIXED = "paper/experiments_20261205/neighbor_mixed/test/summary.json"
+REPRESENTATIVES = ["MoGERNN", "Merlin", "STBP", "STID", "ALFNet"]
+MIXED_GROUPS = ["Unseen", "Steady", "Join", "Fault"]
 UNIT = {"METRLA": "速度", "PEMSBAY": "速度", "PEMS04": "流量", "PEMS08": "流量"}
 # Ablations grouped by the component they test: (row label, source, key in the frozen file).
 ABLATION_GROUPS = [
@@ -112,11 +119,15 @@ def html_cell(value, mark, digits=3):
     return text
 
 
-def three_seed():
-    """(plans, mean, std): mean[ds][method][cell][metric] over SEEDS on the test set (frozen records)."""
+def three_seed(patchstg_clip5=True):
+    """(plans, mean, std): mean[ds][method][cell][metric] over SEEDS on the test set (frozen records).
+
+    Data: scripts/patchstg_clip5_tables_20261203.collect(), i.e. the frozen 2026-11 three-seed records (with
+    the accept_06b3b51 hash check). PatchSTG is no longer a comparison method (2026-12-04): it is not in GROUPS,
+    so it is neither displayed nor ranked nor counted."""
     sys.path.insert(0, ROOT)
-    from scripts import report_seeds_overview2_20261110 as rep
-    tp1, tp2, data = rep.collect()
+    from scripts import patchstg_clip5_tables_20261203 as clip5
+    plans, data = clip5.collect(patchstg_clip5)
     mean, std = {}, {}
     for ds in DATASETS:
         mean[ds], std[ds] = {}, {}
@@ -127,7 +138,7 @@ def three_seed():
                     vals = {x: [data[("test", ds, m, s)][group][c][x] for s in SEEDS] for x in METRICS}
                     mean[ds][m][c] = {x: statistics.fmean(v) for x, v in vals.items()}
                     std[ds][m][c] = {x: statistics.stdev(v) for x, v in vals.items()}
-    return {"first": tp1["plan_sha256"], "second": tp2["plan_sha256"]}, mean, std
+    return plans, mean, std
 
 
 def scenario_table(pair, mean, std):
@@ -144,6 +155,10 @@ def scenario_table(pair, mean, std):
     def label(r):
         return r if r == "ALFNet" else f"{r} ({VENUE[r]})"
 
+    def tex_label(r):  # venue on a second, smaller line, matching the two-line cells (2026-12-05)
+        return r if r == "ALFNet" else (f"\\begin{{tabular}}[t]{{@{{}}l@{{}}}}{r}\\\\[-1pt]"
+                                        f"{{\\scriptsize {VENUE[r]}}}\\end{{tabular}}")
+
     for ds in pair:
         tex += ["\\midrule", f"\\multicolumn{{{n}}}{{c}}{{{DISPLAY[ds]}（{UNIT[ds]}）}} \\\\"]
         html.append(f'    <tr><td colspan="{n}" align="center"><i>{DISPLAY[ds]}（{UNIT[ds]}）</i></td></tr>')
@@ -152,13 +167,16 @@ def scenario_table(pair, mean, std):
             for r, _ in members:
                 tcells, hcells = [], []
                 for c in MAIN_SCENARIOS:
-                    tcells.append(" / ".join(
-                        cell(mean[ds][r][c][x], mk[ds][c][x][r], 2) + f"{{\\tiny$\\pm${std[ds][r][c][x]:.2f}}}"
-                        for x in METRICS))
-                    hcells.append(" / ".join(
-                        html_cell(mean[ds][r][c][x], mk[ds][c][x][r], 2) + f"<sub>±{std[ds][r][c][x]:.2f}</sub>"
-                        for x in METRICS))
-                tex.append(f"{label(r)} & " + " & ".join(tcells) + " \\\\")
+                    # two lines per cell (2026-12-05, after LifeAvg became a column): the three means, then the
+                    # three sample standard deviations in a smaller font, so that the table needs less scaling
+                    # thin spaces around the slashes keep the cell narrow enough for about 7 pt after scaling
+                    means = "\\,/\\,".join(cell(mean[ds][r][c][x], mk[ds][c][x][r], 2) for x in METRICS)
+                    stds = "\\,/\\,".join(f"$\\pm${std[ds][r][c][x]:.2f}" for x in METRICS)
+                    tcells.append(f"\\begin{{tabular}}[t]{{@{{}}c@{{}}}}{means}\\\\[-1pt]"
+                                  f"{{\\scriptsize {stds}}}\\end{{tabular}}")
+                    hcells.append(" / ".join(html_cell(mean[ds][r][c][x], mk[ds][c][x][r], 2) for x in METRICS)
+                                  + "<br><sub>" + " / ".join(f"±{std[ds][r][c][x]:.2f}" for x in METRICS) + "</sub>")
+                tex.append(f"{tex_label(r)} & " + " & ".join(tcells) + " \\\\")
                 html.append(f"    <tr><td>{label(r)}</td>" + "".join(f"<td>{h}</td>" for h in hcells) + "</tr>")
     tex += ["\\bottomrule", "\\end{tabular}"]
     html += ["  </tbody>", "</table>"]
@@ -166,7 +184,7 @@ def scenario_table(pair, mean, std):
 
 
 def comparison_summary(mean):
-    """Counts and gains quoted in the text (ALFNet vs the best of the 11 comparison methods, on means)."""
+    """Counts and gains quoted in the text (ALFNet vs the best of the 10 comparison methods, on means)."""
     out = {}
     for ds in DATASETS:
         cells = {}
@@ -198,9 +216,9 @@ def phase_gain_csv(summary):
 def ablation_table():
     """Seed 32, test LifeAvg; every variant is paired with the same final checkpoint configuration."""
     sys.path.insert(0, ROOT)
-    from scripts import report_extension_20261103 as extension
+    from scripts import patchstg_clip5_tables_20261203 as clip5
     four = load(SRC["ablation"])["tables"]["test"]
-    ext = extension.load()[3]["test"]
+    ext = clip5.extension_load()[3]["test"]  # report_extension_20261103.load() under accept_06b3b51
     rows = [("ALFNet", "four", "ALFNet")] + [r for _, members in ABLATION_GROUPS for r in members]
     values = {ds: {} for ds in DATASETS}
     for ds in DATASETS:
@@ -212,32 +230,74 @@ def ablation_table():
             raise ValueError(f"{ds}: the two ablation studies use different full models")
     names = [r[0] for r in rows]
     m = {ds: {met: marks({r: values[ds][r][met] for r in names}) for met in METRICS} for ds in DATASETS}
-    tex = ["\\begin{tabular}{ll" + "rrr" * len(DATASETS) + "}", "\\toprule"]
-    head = ["\\multirow{2}{*}{对应组件}", "\\multirow{2}{*}{变体}"]
-    head += [f"\\multicolumn{{3}}{{c}}{{{DISPLAY[ds]}}}" for ds in DATASETS]
-    tex.append(" & ".join(head) + " \\\\")
-    tex.append(" ".join(f"\\cmidrule(lr){{{3 + 3 * i}-{5 + 3 * i}}}" for i in range(len(DATASETS))))
-    tex.append(" & & " + " & ".join(["MAE$\\downarrow$", "RMSE$\\downarrow$", "MAPE(\\%)$\\downarrow$"]
-                                    * len(DATASETS)) + " \\\\")
+    # two stacked panels of two datasets each (2026-12-05): the single 14-column table had to be scaled to
+    # about 5 pt; plain metric names in the header (direction and unit are given in the caption)
+    tex = ["\\begin{tabular}{ll" + "rrr" * 2 + "}", "\\toprule"]
+    for k, pair in enumerate([DATASETS[:2], DATASETS[2:]]):
+        if k:
+            tex.append("\\midrule[\\heavyrulewidth]")
+        lead = ["\\multirow{2}{*}{对应组件}", "\\multirow{2}{*}{变体}"] if k == 0 else ["", ""]
+        tex.append(" & ".join(lead + [f"\\multicolumn{{3}}{{c}}{{{DISPLAY[ds]}}}" for ds in pair]) + " \\\\")
+        tex.append("\\cmidrule(lr){3-5} \\cmidrule(lr){6-8}")
+        tex.append(" & & " + " & ".join(["MAE", "RMSE", "MAPE"] * 2) + " \\\\")
+        for group, members in [("—", [("ALFNet", "four", "ALFNet")])] + ABLATION_GROUPS:
+            tex.append("\\midrule")
+            for i, (name, _, _) in enumerate(members):
+                first = ((f"\\multirow{{{len(members)}}}{{*}}{{{group}}}" if len(members) > 1 else group)
+                         if i == 0 else "")
+                tex.append(f"{first} & {name} & " + " & ".join(
+                    cell(values[ds][name][met], m[ds][met][name]) for ds in pair for met in METRICS) + " \\\\")
+    tex += ["\\bottomrule", "\\end{tabular}"]
     html = ["<table>", "  <thead>",
             '    <tr><th rowspan="2">对应组件</th><th rowspan="2">变体</th>'
             + "".join(f'<th colspan="3">{DISPLAY[ds]}</th>' for ds in DATASETS) + "</tr>",
             "    <tr>" + "<th>MAE↓</th><th>RMSE↓</th><th>MAPE(%)↓</th>" * len(DATASETS) + "</tr>",
             "  </thead>", "  <tbody>"]
     for group, members in [("—", [("ALFNet", "four", "ALFNet")])] + ABLATION_GROUPS:
-        tex.append("\\midrule")
         for i, (name, _, _) in enumerate(members):
-            first = (f"\\multirow{{{len(members)}}}{{*}}{{{group}}}" if len(members) > 1 else group) if i == 0 else ""
-            tex.append(f"{first} & {name} & " + " & ".join(
-                cell(values[ds][name][met], m[ds][met][name]) for ds in DATASETS for met in METRICS) + " \\\\")
             html.append(f"    <tr><td>{group if i == 0 else ''}</td><td>{name}</td>" + "".join(
                 f"<td>{html_cell(values[ds][name][met], m[ds][met][name])}</td>"
                 for ds in DATASETS for met in METRICS) + "</tr>")
-    tex += ["\\bottomrule", "\\end{tabular}"]
     html += ["  </tbody>", "</table>"]
     change = {ds: {name: {met: 100 * (values[ds][name][met] / values[ds]["ALFNet"][met] - 1) for met in METRICS}
                    for name in names[1:]} for ds in DATASETS}
     return "\n".join(tex) + "\n", "\n".join(html), {"lifeavg": values, "change_percent_vs_full": change}
+
+
+def mixed_table():
+    """Table 4: four target groups per window (test, seed 32); marks per dataset and column over the five models."""
+    data = load(MIXED)
+    cols = [(g, "MAE") for g in MIXED_GROUPS] + [("Mixed LifeAvg", x) for x in METRICS]
+    n = len(cols) + 1
+    tex = ["\\begin{tabular}{l" + "r" * len(cols) + "}", "\\toprule",
+           " & \\multicolumn{4}{c}{各组目标的 MAE} & \\multicolumn{3}{c}{四组平均} \\\\",
+           "\\cmidrule(lr){2-5} \\cmidrule(lr){6-8}",
+           "方法 & " + " & ".join(MIXED_GROUPS) + " & MAE & RMSE & MAPE(\\%) \\\\"]
+    # no arrows in the header: the direction of the metrics is stated once in Section 4.1 (R43, 2026-12-06)
+    html = ["<table>", "  <thead>",
+            '    <tr><th></th><th colspan="4">各组目标的 MAE</th><th colspan="3">四组平均</th></tr>',
+            "    <tr><th>方法</th>" + "".join(f"<th>{g}</th>" for g in MIXED_GROUPS)
+            + "<th>MAE</th><th>RMSE</th><th>MAPE(%)</th></tr>", "  </thead>", "  <tbody>"]
+    counts = {}
+    for ds in DATASETS:
+        e = data[ds]["e2"]
+        mk = {c: marks({m: e[m][c[0]][c[1]] for m in REPRESENTATIVES}) for c in cols}
+        counts[ds] = {"windows": data[ds]["e2_windows"],
+                      "alfnet_first": sum(mk[c]["ALFNet"] == "b" for c in cols), "cells": len(cols),
+                      "not_first": {f"{c[0]}/{c[1]}": min(REPRESENTATIVES, key=lambda m: e[m][c[0]][c[1]])
+                                    for c in cols if mk[c]["ALFNet"] != "b"}}
+        tex += ["\\midrule", f"\\multicolumn{{{n}}}{{c}}{{{DISPLAY[ds]}（{UNIT[ds]}）}} \\\\", "\\midrule"]
+        html.append(f'    <tr><td colspan="{n}" align="center"><i>{DISPLAY[ds]}（{UNIT[ds]}）</i></td></tr>')
+        for m in REPRESENTATIVES:
+            if m == "ALFNet":
+                tex.append("\\midrule")
+            tex.append(f"{m} & " + " & ".join(cell(e[m][g][x], mk[(g, x)][m]) for g, x in cols) + " \\\\")
+            html.append(f"    <tr><td>{m}</td>" + "".join(f"<td>{html_cell(e[m][g][x], mk[(g, x)][m])}</td>"
+                                                          for g, x in cols) + "</tr>")
+    tex += ["\\bottomrule", "\\end{tabular}"]
+    html += ["  </tbody>", "</table>"]
+    return "\n".join(tex) + "\n", "\n".join(html), {"source": MIXED, "sha256": sha256(MIXED), "seed": 32,
+                                                     "split": "test", "models": REPRESENTATIVES, "counts": counts}
 
 
 def dataset_table(provenance):
@@ -398,17 +458,19 @@ def main():
     outputs, html = {}, {}
     for number, (name, pair) in enumerate(MAIN_TABLES, start=1):
         outputs[name + ".tex"], html[number] = scenario_table(pair, mean, std)
-    outputs["ablation_lifeavg.tex"], html[len(MAIN_TABLES) + 1], ablation = ablation_table()
+    outputs["ablation_lifeavg.tex"], html[len(MAIN_TABLES) + 2], ablation = ablation_table()
+    outputs["main_mixed.tex"], html[len(MAIN_TABLES) + 1], mixed = mixed_table()  # Table 3 (Section 4.2), ablation Table 4
     outputs.update({
         "datasets.tex": dataset_table(provenance),
         "settings.tex": settings_table(provenance),
-        "hparam_grid.tex": hparam_table(provenance),
+        "hparam_grid.tex": hparam_table(provenance),  # no longer shown (2026-12-05); the anchors are in Figure A3
     })
     provenance["three_seed_comparison"] = {
         "seeds": list(SEEDS), "statistics": "mean and sample std (ddof=1) over seeds, test set",
         "test_plans_sha256": plans, "methods": BASELINES + ["ALFNet"],
         "groups": [[g, [m for m, _ in members]] for g, members in GROUPS], "venues": VENUE, "summary": summary}
     provenance["ablation_seed32"] = ablation
+    provenance["mixed_states_seed32"] = mixed
     for name, text in outputs.items():
         with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n") as handle:
             handle.write("% Generated by _scripts/make_tables.py from frozen result files; do not edit by hand.\n")
@@ -419,7 +481,7 @@ def main():
         json.dump(provenance, handle, ensure_ascii=False, indent=2)
     print("wrote", ", ".join(sorted(outputs)), "phase_gain_3seed.csv and provenance.json")
     for ds in DATASETS:
-        print(ds, {k: v for k, v in summary[ds].items() if k != "cells"})
+        print(ds, {k: v for k, v in summary[ds].items() if k != "cells"}, "table4:", mixed["counts"][ds])
     if args.check or args.write_md:
         sys.exit(1 if sync_draft(html, args.write_md) else 0)
 

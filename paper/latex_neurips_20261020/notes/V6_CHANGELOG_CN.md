@@ -1,5 +1,182 @@
 # v6 相对 v5 的修改记录
 
+## 2026-12-07（同日）· “补全值与实测值相近”改为“在数值上难以区分”（Claude，作者：“按建议改写”）
+
+1. **起因与核实**：作者问挑战三中“补全值与实测值相近”的原因。原意是补全后的缺口在数值形态上与实测读数分不开，不是补全得准，原句容易被读成后者。代码事实：不可用位置在标准化之后置零（`data_provider/v4_lifecycle_loader.py:85-88`、`:257-258`），0 即训练时段已知节点的均值；沿用末值、线性插值与 SAHC 的输出都落在正常读数的范围内。论文没有定量检验能否从数值区分实测与补全，“不能”偏强。
+2. **修改**（无数字变化）：挑战三改为“也不宜是信号数值（缺口经补全或置为均值后，在数值上与实测读数难以区分）”；挑战一改为“而沿用最后一个读数补全的缺口，在数值上又难以与实测读数区分”；按同一规则检查全文，3.4节“一个 NEW 节点与一个 ON 节点的输入数值可能相近”改为“输入在数值上可能难以区分”。全文没有其他“相近”式的比较措辞。
+3. **规则**：R48 末尾补一句：比较性措辞写明比较的方面，只有设计论证时用“难以可靠区分”“不宜”；作者答复“保留”，确认。
+4. **验证**：md_to_tex 生成后只有 introduction.tex（2行）、method.tex（1行）变化；`make_tables.py --check`、`make_appendix.py --check`、`check_intro_baseline_tradeoff.py` 通过。XeLaTeX 0警告、0 Overfull，22→23页：多出的几个字使浮动体重排，图4 移到第13页，图5、图6 在第14页（排在4.6、4.7节文字之后），图7 与结论在第15页；图3–图7 仍在结论之前，第13页底部约三分之一空白（结论前的条件换页所致），留待终稿统一调版面。PDF `build/main_20261207_distinguish_wording.pdf`。未提交。
+
+## 2026-12-07 · 引言与结论精简、借鉴来源移到相关工作（Claude，作者三点意见）
+
+1. **起因**：作者问引言“接收信息的节点因而能区分邻居的哪些步是实测、哪些步是补全”是为什么、具体如何区分；指出“这些模块借鉴了图循环插补 [18]、两阶段注意力 [19]、特征级线性调制 [20]、图专家混合 [2,21] 与扩散卷积循环网络 [22] 的做法”位置太显眼，熟知组件不必列，只放重点参考的思想；要求检查其他部分是否字数过多、冗余，参考其他论文与 ARS 的写法。
+2. **第1点的核实**（只读代码）：SAHC 的 GRIL 每一步把 $[\tilde{\mathbf{x}},\mathbf{m},\mathbf{R},\mathbf{a},\mathbf{h}]$ 送入空间解码与图 GRU（`layers/source_grin.py:210-230`），输出时原样拼回 OS 通道（`:444`）；ALFGraph 编码器第一层的门控输入为 $[\bar{\mathbf{x}}_t,\mathbf{S}_t,\mathbf{h}]$（`layers/DCRNNCell.py`），五个专家先做 $\mathbf{P}_j\mathbf{U}$ 再投影（`layers/lifecycle_moge.py:460`），恒等之外的四个算子都按行归一化（`:61-78`）。因此接收节点得到的是邻域读数的加权平均，以及有实测读数的节点、各观测角色所占的加权比例；逐个邻居的信息只能经邻居自身的隐藏状态间接传来。原句“能区分邻居的哪些步是实测、哪些步是补全”说得过强，改为“能得知传来的邻居信息中有多大比例来自实测读数、多大比例来自刚接入或已失效的邻居”，并在3.4节“编码与 FiLM 调制”补一句实现说明。是否确实利用了这一信息，只有间接证据（w/o OS 消融、4.5节邻居失效干预），没有单独检验。
+3. **第2点**：删去引言的借鉴列举。重点参考的两项移到相关工作末段：2.2节写“历史补全沿用图循环插补的结构 [18]，但不单独训练重建目标，而是随预测损失一同训练”，2.4节写“图传播借鉴图专家混合的思想 [2,21]，路由只由 OS 决定、不读取信号值，并在编码的每一步重新计算”（原句中 FiLM 的部分删去）。两阶段注意力 [19]、FiLM [20]、DCRNN [22] 保留在第3节使用处的随文引用，所有参考文献仍至少被引用一次；`plainnat` 按作者排序编号，不需要重排。与 MoGERNN 的区别并入引言方法段的挑战一句。
+4. **第3点：篇幅比较**（`/tmp/alf_intro_refs/` 的 PDF 经 `pdftotext` 抽取，只计不少于6个词的行，粗略值）：引言 GinAR 约1,230词、PDFormer 约1,020、PatchSTG 约950、STID 约750、TimeMixer 约770、iTransformer 约730、DCRNN 约640、STAEformer 约590；结论多为70–190词（MoGERNN 约410）。ARS `paper_structure_patterns.md` 给出引言约占正文10%–15%、结论约5%，`intro_title_rhetoric_guide.md` 把“引言里完整叙述结果”列为失误。本稿改前（只计汉字，不含表格与公式）引言3,182字、结论667字，约为同类论文的1.5–3倍；方法2,494字（参考论文约400–2,860词）与相关工作1,814字处在常见范围的上端，不删减。
+5. **修改**（数字不变）：引言3,182→2,431字：删去第一段“B 与 C 处于过渡阶段”一句与挑战前的重复引入句；缺口段只概括各方向的不足（逐个方法的细节在第2节）；方法段删去“如图1(c)……”“三个挑战分别由以下设计应对”与借鉴列举，图1(c)改为随文引用；验证段每个挑战保留一组代表数字，删去“邻居只保留最近3步……低于代表方法”与“11.09%–15.73%”（仍在4.2节）；贡献不再重复验证段的数字。结论667→363字：一段方法与结果、一段局限，局限中补写保留节点比例实验为单种子且只在 METR-LA 上进行。4.5节图5段删去“Dispersed 只保留3步读数时，Merlin……低于 ALFNet”与“0.17%–9.28%”：前句是上一轮写入的不利结果，违反 R3（Dispersed $q=3$ 的三个不占优设置仍在图5中，并见2026-12-06“恢复完整图5”第4条），前一句已把结论限定在 Dispersed 6步、9步。
+6. **规则**：补充 R47（借鉴来源不在引言中集中列举）、R48（机制句写到实现实际做到的程度，并在第3节有对应说明）、R49（篇幅参照同类论文，引言与结论不重复罗列），归入4c节；作者答复“规则都保留”，三条确认。按 R48 检查了全文的机制句（2.1节末段、3.4节路由、4.4节、4.5节邻居段与布局段、4.7节），其余表述与实现相符，未再修改；按 R47 检查，借鉴列举只出现在引言这一处。
+7. **自审与验证**：引言与结论的数字均为原有数字，`check_intro_baseline_tradeoff.py` 通过；结论中的14.5%–43.5%、5.59%–14.95% 与4.6节、表1–表2一致；摘要未改（R39），其三个挑战的结论与新引言、结论一致。md_to_tex 先输出到临时目录比对：改前 sections 与 md 生成结果逐字相同，改后只有 introduction、related_work、method、experiments、conclusion 五个文件变化。`make_tables.py --check`、`make_appendix.py --check` 通过。XeLaTeX 编译0警告、0 Overfull，23→22页，图3–图7 均在结论之前（图6、图7 与结论同在第14页，位于结论标题之上）。
+8. **文件**：改前备份 `drafts/snapshot_before_intro_trim_20261207/`（md、sections、SHA256SUMS）；PDF `build/main_20261207_intro_trim.pdf`。未提交。
+
+## 2026-12-06（同日）· 邻居失效的表述写明来源与规模（Claude，作者：“按建议改写”）
+
+1. **起因**：作者问引言挑战二的证据句“是什么意思？为什么目标节点至少有一个一跳邻居同样没有读数？图4实验里设置几个邻居失效？”。核实（`scripts/protocol_neighbor_states_20261205.py`、`scripts/neighbor_mixed_states_20261205.py`、`lib/runtime_context.py:323-325`）：37.6%–94.4% 是协议统计，没有读数的邻居来自同一窗口的其他 Unseen 目标（每窗口平均11.5、18.0、17.2、9.2个）与验证阶段的保留节点（测试阶段可读范围为已知节点与测试保留节点），不计自然缺失；图4(b) 对目标的全部可读一跳邻居同时施加干预（每窗口平均64.9、104.9、30.3、18.3个节点，每个目标平均8.9、10.4、2.0、2.2个）。原句没有交代前者的来源，“邻居在窗口内失效”也容易被读成单个邻居失效。
+2. **修改**（数字不变）：引言挑战二证据句补出两个来源并写“一跳邻居在窗口内全部失效”（挑战段正文297字，三句，符合 R38）；摘要、引言验证段、贡献、结论统一为“一跳邻居在窗口内全部失效”；4.5节设置句写明“同时改变它全部有读数的一跳邻居（平均每个窗口约18–105个节点）”，结果句改为“一跳邻居全部失效（删除最近3步、6步或全部读数）后”；图4 图注 (b) 改为“同时改变 Unseen 节点全部有读数的一跳邻居”；附录A.3 邻居段补每个目标的可读邻居数、“同时施加同一干预”，以及四个数据集各自的协议统计（86.2%、94.4%、37.6%、44.7%）与邻居来源。
+3. **规则**：作者确认 R42、R45；新增 R46（统计量与干预要交代来源和规模，各处说法一致），归入第1节。按 R46 检查了同类表述：表3 段已写明每组约占全部节点的5%，图4(a) 与图5 只改变焦点节点，图A1 图注沿用图4 的设置记号，未再发现需改之处。
+4. **自审与验证**：新增数字由 `paper/experiments_20261205/protocol_neighbor_states_test_seed32.json` 复算（可读邻居数 8.88、10.41、1.97、2.18；比例 86.2、94.4、37.6、44.7）；`check_intro_baseline_tradeoff.py` 仍核对 37.6–94.4、6.0–47.2、0.9–22.5 并通过，`make_tables.py --check`、`make_appendix.py --check` 通过。md_to_tex 先输出到临时目录比对，只有 abstract、introduction、experiments、conclusion、appendix 中上述句子变化。XeLaTeX exit 0，0 警告、0 Overfull，23页，图3–图7 仍在结论之前。备份 `drafts/snapshot_before_neighbor_wording_20261206/`（含 SHA256SUMS），PDF `build/main_20261206_neighbor_wording.pdf`。
+5. **未做**：部分邻居失效（如25%、50%、100%）的剂量实验需要新的测试集推理，只作为方案提出，未执行。
+
+## 2026-12-06（同日）· 恢复完整图5（Claude，作者：“恢复完整图5”）
+
+1. **原因**：作者问“为什么图5和之前的图相比，缺少了很多信息？是因为其他信息没必要吗？”。上一条第3项为缩短篇幅只保留 $q=6$ 的 Recent、Early，删去了 $q=3$、9 与 Middle gap、Dispersed，正文因此不能再写“Early 高于 Recent 在每个读数数量下都成立”和“间断丢失下 ALFNet 也最低”，图5 也与4.5节前半的接入、失效干预重复（R23）。删减前没有列出这些损失，据此补充 R45。上一条第3项的两组柱状图由本条取代。
+2. **图**：`scripts/plot_paper_figures_20261205.py` 的 `fig5()` 改回完整的 4×4 分组柱状图（行为数据集、列为四种布局，横轴 $q=3$、6、9，五个模型，误差棒为95%自助区间），输出 `figures/fig5_layout_20261206.pdf`、`imgs/fig5_layout_20261206.png`。数值只读 `paper/experiments_20261204/figures_test/fig4_layout_values.csv`（sha256 `2b0bc869…`），不重算；$q=6$ 的数值与上一版逐项相同。汇总写入 `paper/experiments_20261205/figures_test/summary.json` 的 `layout_full`。
+3. **数据口径（R22）**：设置由8个恢复为48个（4数据集×4布局×3个 $q$）；窗口集合、权重与干预不变，仍为焦点节点历史读数波动较大的一半（713、1,300、422、444个窗口，种子32，测试集）。
+4. **最低比例（R20）**：ALFNet 最低44/48。不占优的4个设置：Dispersed $q=3$ 的 METR-LA、PEMS-BAY、PEMS08（均为 Merlin 最低，ALFNet 的 MAE 比 Merlin 高4.42%–7.83%），PEMS04 Recent $q=6$（STID 最低，差0.32%）。正文写明了前三个；Recent 的结论只写 Early 与 Recent 的比较，不写 Recent 下的排名。
+5. **全部窗口（R24）**：在全部配对窗口（1,425、2,600、844、887个）上 ALFNet 最低37/48（Recent 10、Early 12、Middle gap 7、Dispersed 8），来源 `paper/experiments_20261204/figures_test/summary.json` 的 `layout_windows`。窗口条件是在看过全部窗口的结果之后选的（第十四轮已记录），本轮未改变这一点。
+6. **正文**：4.5节图5段改写（三个读数数量下五个模型都是 Early 高于 Recent，ALFNet 增加11.0%–33.5%；Early 下 ALFNet 均最低，比最强代表方法低5.35%–12.40%；Middle gap 全部设置与 Dispersed 6步、9步下最低，低0.17%–9.28%；Dispersed 3步时 Merlin 在三个数据集上更低）；附录A.3“读数的数量与位置”段写明四种布局的构造与 $m$；结论改为“失效后只剩最早3、6或9步读数时”；图5 图注按 R43 写为两句。
+7. **版面（R42）**：完整图5高5.4英寸，恢复后结论被排到图5–图7 之前。`md_to_tex.py` 在结论前加条件换页 `\ifx\@deferlist\@empty\else\newpage\fi`：仍有待放的浮动体时才换页；用 `\newpage` 而非 `\clearpage`，最后一张图与结论同页。页数由23页回到24页：图4 在第13页，图5、图6 在第14页，图7 与结论在第15页；第13页下方约五分之一空白。
+8. **自审**：4.5节、A.3、结论中的区间与计数由 `layout_full` 逐项复算（44/48、11.0–33.5、5.35–12.40、0.17–7.75 与 4.28–9.28、窗口数）；图注与图中元素（列标题、横轴、误差棒）对照；摘要与引言不引用图5 的数字，挑战一“接入后最近6步与失效后最早6步”的例子与图5 一致。
+9. **验证**：`make_tables.py --check`、`make_appendix.py --check`、`check_intro_baseline_tradeoff.py` 通过；`md_to_tex.py` 先输出到临时目录比对，只有 experiments（新增一句）与 conclusion（换页命令）变化；XeLaTeX 编译 exit 0，0 警告、0 Overfull。PDF `build/main_20261206_fig5_full.pdf`（24页），上一版 `build/main_20261206_captions_intro.pdf` 保留。
+
+## 2026-12-06 · 图表注精简、图5改为柱状图、引言挑战精简、摘要更新（Claude，作者四点意见）
+
+1. **备份**：`drafts/snapshot_before_caption_intro_20261206/`（md 与 sections，含 SHA256SUMS）；修改前确认 sections 与 md 生成结果逐字相同。
+2. **图表注**（R43）：图1–图7、表1–表4、图A1–图A3 共14条，由57–256字缩为40–114字。依据为同类论文的图表注（`/tmp/alf_intro_refs/` 中 PDF 用 `pdftotext -raw` 抽取：PDFormer“Ablation Study on PeMS04 and NYCTaxi inflow.”、PatchSTG“Hyper-parameter study.”、GenCast 表注四个短句、MoGERNN 图7两句等，多为一句标题加零到两句读图说明）。移出图注的内容：指标方向与排名口径移到4.1节；“Merlin 与 STID 不读取邻居的输入”与“配对差值见附录图A1”移到4.5节设置段；图5 的窗口子集（历史读数波动较大的一半）移到4.5节图5段；图7(b) 示例的选取规则移到附录A.3（按 `scripts/plot_paper_figures_20261204.py` 的 `fig7` 核对：在 ALFNet 误差低于四个代表方法的窗口中，以该窗口误差最低的代表方法与 ALFNet 的 MAE 之差为收益，取最接近中位数者）。删去的内容：图3 的计算式、“连线只为便于辨认”“越靠左误差越低”“速度与流量的绝对误差不可横向比较”、表1 中比较方法分组与发表信息的说明（4.1节与表中已有）。
+3. **图5**（R40）：哑铃图改为分组柱状图（Recent、Early 两组，五个模型，误差棒为95%自助区间，纵轴从零），沿用旧图5的柱状样式。数值仍读 `paper/experiments_20261204/figures_test/fig4_layout_values.csv`，`summary.json` 的 `layout_q6` 段与重画前逐项相同（R22：数据口径未变，只是新画出区间）；最优比例仍为7/8（PEMS04 Recent 为 STID）。只重画图5（`fig5()`），其余图未重跑；旧哑铃图未单独保存。
+4. **表3** 表头去掉 ↓（方向统一写在4.1节，与表4一致）；表1 表题写明下行为样本标准差（`make_tables.py` 为 ddof=1）。
+5. **引言三个挑战**（R38）：556、765、481字缩为257、306、281字，每个挑战保留“难点及例子 → 已有方法在哪一步处理不了 → 依据”。删去：挑战一中“置零、沿用或插补”的列举与“接入只能从已知节点上模拟的事件中学习”；挑战二中对 INCREASE、KITS、UIGNN、STSM、GenCast、IGNNK 的逐一说明（引用 [4,23–27] 保留，方法细节见第2节）、“两步推断”与“Unseen 最优者的 MAE 为 Steady 最优者的1.7–4.2倍”；挑战三中“推理时不能为某类情形重新训练”（第1段已述）。保留的数字未变，`check_intro_baseline_tradeoff.py` 通过。
+6. **摘要**（R39 解除，作者本轮要求更新；R44）：800字缩为594字。结构为背景 → 任务 → 三个挑战合为一句 → 方法（OS 表示与三个模块）→ 结果 → 消融。结果按挑战对应：Join 与 Fault 三项指标最低（挑战一）、邻居失效时误差上升小于 MoGERNN（挑战二）、LifeAvg 三项指标最低且 MAE 低5.59%–14.95%（挑战三）；场景名称改用中文描述。
+7. **规则与约定**：新增 R43（图表注长度与内容）、R44（摘要结构与长度），R38 补充挑战段的长度与结构，R40 补充“按视觉编码判断图型重复”。`docs/ai/CLAUDE_CODE.md` §4.3 加入每轮自审（作者：“不是每一轮都要它复核，所以你不能只依靠codex的审核”）。
+8. **自审**：逐项核对新文字中的数字（挑战与摘要的区间由核对脚本与 `provenance.json` 确认），图注与图中实际元素（坐标标签、图例、灰色底、点线与黑线）逐一对照，摘要—引言验证段—4.2/4.4/4.5节—结论的结论一致。自审中发现并修正三处：表1“标准差”改为“样本标准差”；表3 表头箭头与表4 不一致；R44 原写“摘要不出现未定义的缩写”与 MAE 等通用指标的写法冲突，改为“需要读正文才能理解的缩写”。
+9. **验证**：`make_tables.py --check`（表1–表4）、`make_appendix.py --check`、`check_intro_baseline_tradeoff.py` 通过；XeLaTeX 编译 exit 0，无未定义引用与 Overfull，24页减为23页，图3–图7 均排在结论之前（图7 与结论同在第14页，图在前）。PDF 另存为 `build/main_20261206_captions_intro.pdf`，未覆盖 `build/main_20261205_redesign.pdf`。
+
+## 2026-12-05（同日）· 按方案重写第4节与附录（Claude，作者：“按推荐实施”）
+
+1. **备份**：`drafts/snapshot_before_exp_redesign_20261205/`（md 与 sections，含 SHA256SUMS）。
+2. **表**：表1、表2 增加 LifeAvg 列（原表A1）；新增表3“四类状态同窗”（原表A9，四组 MAE 加平均三项指标；PEMS04 Unseen RMSE 不在表中，作者已同意）；消融改为表4。附录不再有结果表，`make_appendix.py` 仍生成 `tables/app_*.tex` 作为记录（`NUMBERS` 为空）。候选值表删除。
+3. **图**（`scripts/plot_paper_figures_20261205.py`，输出 `paper/experiments_20261205/figures_test/`）：图3 格内加注最强比较方法（替代表A2–A5，引言挑战一改引图3）；图4 改为两行，(a) 焦点节点、(b) Unseen 节点的邻居（原表A10，不画 Mix6）；图5 改为 $q=6$ Recent 对 Early 的哑铃图（读取原图5数值文件，不画区间）；图A1 加入邻居行；超参数图移到附录图A3；删除分区图与4.2节分区段。R22：图5 只保留原44组中的8组，图4(b) 为新数据，窗口与权重均未变。
+4. **最优比例（R20/R35）**：图3 70/72；图4 两行 43/48（不占优：PEMS04 焦点 J6、Full 为 STID，PEMS04 邻居 J6、Full 为 MoGERNN，PEMS08 邻居 F12 为 STID）；图5 7/8（PEMS04 Recent 为 STID）；表3 27/28（PEMS04 Steady MAE 为 STID）。
+5. **正文**：第4节由8个小节改为7个，按 R41 重写（每段加粗结论句、一句设置、代表数字、回扣挑战）；实现细节、协议细节、干预构造移到附录A.1、A.3。结论中“保留9步读数的各种布局”改为“失效后只剩最早6步读数时”。路由权重“不超过0.028”改为“至多约0.028”（实测0.0281）。摘要未改（R39）。
+6. **验证**：`make_tables.py --check`、`make_appendix.py --check`、`check_intro_baseline_tradeoff.py` 通过；md_to_tex 先输出到临时目录比对（只有 introduction、experiments、conclusion、appendix 变化）；XeLaTeX 编译无错误、无未定义引用、无 Overfull，30页减为23页。**未做**（已由第7条处理字号）：表1、表2 加列后字号偏小（约5pt）；第4节新文字未经 Codex 复核。
+7. **表1、表2 排版与第4节自查**（作者：“继续”）：表1、表2 每格拆成两行，上行为 MAE / RMSE / MAPE 均值（最优加粗），下行为 `\scriptsize` 的样本标准差（`make_tables.py` 中 `scenario_table`），表题同步说明两行的含义。仅改两行时实测缩放约0.68与0.64（约6.1pt与5.7pt，之前估计的“约0.78、7pt”有误），因此再做三处：发表信息移到方法名下一行（`scriptsize`），三项指标之间的“ / ”改为细空格“\,/\,”；消融表（原为14列、约5.3pt）改为上下两块（METR-LA、PEMS-BAY 在上，PEMS04、PEMS08 在下），表头只写 MAE、RMSE、MAPE，方向与单位写进表题；`md_to_tex.py` 新增 `fit()`，表格只在宽于行宽时缩小，不再把窄表放大（数据集表原被放大到约12.4pt）。实测字号（`\small` 9pt 乘缩放）：表1 7.2pt、表2 6.7pt，表3、表4、数据集表 9pt，附录设置表 8.4pt。表1 表题“括号内为发表的会议或期刊与年份”改为“并注明发表的会议或期刊与年份”。表变高后原图3的 `hbp` 堵住图的队列，图3–图7 被推到结论之后，因此所有图改为 `tbp`、主表改为 `[tbp]`（`md_to_tex.py`）。第4节自查：4.4节拆为设置段与“OS 表示与三个模块都降低了误差”段；4.3节“本地读数越缺乏，优势越明显”改为“没有本地读数可用时 ALFNet 的优势最明显”（只有 Outage 最大这一点有数据支持，不声称单调）；4.5节机制句收紧为与图传播传递邻居观测角色、状态进度与掩码的设计相符。数字逐项对照结果文件，未改动。验证：`make_tables.py --check`、`make_appendix.py --check`、`check_intro_baseline_tradeoff.py` 通过；XeLaTeX 编译 exit 0、无未定义引用与 Overfull，共24页（正文至第15页），`build/main_20261205_redesign.pdf` 已覆盖。版面：表1、表2 各占一页（第10、11页），图3–图7 均排在结论之前，但因两张整页表，图3（4.3节，第9页）排在第12页、图4–图6 排在第14页，离正文引用处约两三页；服务器 TeX Live 未装 `placeins`，未加浮动体屏障，留待终稿统一调版面。新增规则 R42（见 WRITING_RULES）。
+
+## 2026-12-05（同日）· 第4节与附录重新设计方案、绘图分工更正（Claude，待作者审核）
+
+作者意见四点：摘要等其他内容确定后再写；实验图由 Claude 用代码生成，Codex 只用生图模型画架构图、引言图；附录内容和表格太多，需重新确定正文与附录的分工及表、图、不放入的数据；结果说明只保留重点和能与引言相互论证的结论。
+
+1. **绘图分工**：改 `docs/ai/CLAUDE_CODE.md` §1、§2 与 `docs/ai/CODEX.md` 中的对应表述；更正上一节中“E1 正文图可交 Codex 画”的说法。
+2. **方案**：`notes/EXPERIMENT_LAYOUT_REDESIGN_20261205_CN.md`（作者：投稿期刊未定，不考虑页数；依据为本地12篇同类论文实验章节的篇幅、图表分配与结果段写法，以及 ARS 指导；分配表、第4节新骨架、两段示例改写、实施步骤、待确认四点）。**论文正文、附录、表格与图均未改动。**
+3. **规则**：`WRITING_RULES_CN.md` 新增 R39（摘要最后写）、R40（正文与附录分工、表与图的选择）、R41（结果说明只留重点并与引言相互印证）。
+4. **摘要**：按 R39 暂不改；E1、E2 与重新设计后需要同步到摘要的结论，写摘要时一并处理。
+
+## 2026-12-05（同日）· E1、E2 补充实验写入论文（Claude）
+
+作者：“执行 E1 和 E2”。两项都只做推理，方案见 `notes/INTRO_THREE_CHALLENGES_PLAN_20261205_CN.md` §4，窗口与干预在读取测试数据前登记（`design.json`，脚本哈希与运行时一致）。R22：表A9、表A10 与正文新增数字都来自本轮新实验（测试集、种子32、ALFNet 与 R36 的四个代表方法），不是已有图表换口径。
+
+1. **实验**：脚本 `scripts/neighbor_mixed_states_20261205.py`（`register` → `run --dataset D` → `summarize`），四个数据集各一个进程、共用 GPU 0；20个权重的验证集回放与记录的验证 LifeAvg MAE 之差均为0.0；结果 `paper/experiments_20261205/neighbor_mixed/test/`（`summary.json`、各模型 `.npz` 与 `_audit.json`），日志在同目录 `logs/`。窗口数：E1 为全部 Unseen 窗口1,595、2,601、844、888；E2 为全部测试窗口6,378、10,401、3,376、3,549，每组目标10、16、15、8个节点。E1 平均每窗口改动的邻居64.9、104.9、30.3、18.3个（占节点31.3%、32.3%、9.9%、10.8%）。
+2. **最优比例（R20/R35）**：E1 全表（7个设置×3项指标×4个数据集）ALFNet 最低72/84（85.7%），6个事件设置的 MAE 最低21/24（87.5%）；E2 全表（4组+LifeAvg×3项指标×4个数据集）最低58/60。均达到约80%，放入附录表A9、A10，正文写结果。
+3. **不占优的格（R3，正文不写）**：E1——PEMS04 上 MoGERNN 在原协议、接入 6 与混合 6 的 MAE 更低（73.348对75.887，73.553对76.432，77.281对77.408），PEMS04 上 MoGERNN 在七个设置的 RMSE 都更低，PEMS08 失效 12 的 MAE 与 RMSE 是 STID 更低（82.813对84.985）。E2——PEMS04 Unseen RMSE（MoGERNN 97.347对101.575）、PEMS04 Steady MAE（STID 23.008对23.012）。E1 的邻居接入 6 下，ALFNet 相对原协议的 MAE 上升在 PEMS04、PEMS08 上大于 MoGERNN（0.72%对0.28%，4.26%对3.32%）。配对区间未整体大于零的：E1 PEMS04 MoGERNN（接入 3、接入 6、混合 6）、PEMS08 Merlin（失效 12）、STBP（接入 6、失效 12）、STID（接入 3、接入 6、失效 3、失效 12）；E2 PEMS04 MoGERNN Unseen、PEMS04 STID Steady。
+4. **Merlin 与 STID 在 E1 各设置下误差不变**：Merlin 沿用 STID 的逐节点主干，Unseen 节点的预测不读取邻居输入；附录B.4 写明原因。STBP 在 PEMS08 的部分失效设置下误差略降（如失效 3 为 −0.83%）。
+5. **正文**：引言挑战二段末补证据句（邻居失效时 MoGERNN 的 Unseen MAE 上升6.0%–47.2%），删除 md 中的待补注释；验证段挑战二补“邻居失效时 ALFNet 上升0.9%–22.5%、均小于 MoGERNN”与“接入 3、失效 3、失效 6 下四个数据集均最低”，挑战三补“四类同窗时平均 MAE 低11.09%–15.73%”；贡献(3)补一句；第4节开头 RQ3 加入“邻居的接入与失效”，实验概述加入同窗评价；4.2节末新增“四类状态同窗”两段；4.5节第二段与4.8节末段口径句加入4.2节末段；4.5节末新增“邻居的接入与失效”两段；结论第二段补一句；附录新增 B.4 与表A9、表A10。摘要、方法、表1–表3、图未改。
+6. **脚本**：`make_appendix.py` 新增 `neighbor_mixed_tables()`，生成 `tables/app_mixed.tex`、`tables/app_neighbor.tex` 并同步 md 中的 HTML 表，来源记入 `appendix_provenance.json` 的 `neighbor_mixed`；`md_to_tex.py` 的 `APP_TAB`、`APP_TAB_FILE` 增加9、10（位置沿用原有的 `htbp` 分支）；`check_intro_baseline_tradeoff.py` 增加 E1、E2 数字的核对。原有 tables 文件重新生成后逐字不变。
+7. **检查**：`check_intro_baseline_tradeoff.py` 通过（含 E1/E2 的 6.0–47.2、0.9–22.5、12/12、0.14–23.72、E2 三项降幅）；`make_appendix.py --check` 表A1–A10 与 md 一致；`make_tables.py --check` 表1–表3 一致；md_to_tex 前后比对 sections，只有 introduction、experiments、conclusion、appendix 四个文件按本轮修改变化；XeLaTeX 编译30页（原27页；新增文字约2页，表A9、A10 合占附录末页），无错误、无未定义引用、无 Overfull，PDF 为 `build/main_20261205_e1e2.pdf`。
+8. **写作规则**：作者本轮只给出执行授权，没有新的写作意见，未新增规则。
+
+## 2026-12-05 · 引言改为三个挑战（Claude，补充实验待作者审核）
+
+作者：挑战分为三个——Join 与 Fault 合为一个并写具体；在状态变化的路网中预测 Unseen 节点（其邻居可能是 Join 与 Fault）；用一个模型统一上述情形；引言骨架随之调整并与实验对应，需补实验先说明。骨架、证据、文献核查与补充实验方案见 `notes/INTRO_THREE_CHALLENGES_PLAN_20261205_CN.md`。
+
+1. **引言**：第1段末加一句“这几类位置同时存在且可能相邻”；原第3–5段改写为引入句、挑战一（接入与失效：数量相同含义相反、补全值难以区分、依赖需在窗口内切换，依据为六个阶段最优方法随阶段而变）、挑战二（邻居状态变化时的 Unseen：两步推断、有效邻域随时间步变化，依据为测试协议中37.6%–94.4%的 Unseen 目标至少有一个一跳邻居同样无读数、Unseen 最优比较方法的 MAE 是 Steady 最优者的1.7–4.2倍）、挑战三（同一组参数统一处理，依据为原有的此消彼长11.1%–32.9%、15.2%–33.2%）与缺口段（加入 SATCN、UniSTOK、FRIGATE 的缺失设定）；方法段逐一写明挑战与设计的对应；验证段按挑战分句；贡献(2)改为三个挑战。
+2. **其他位置**：2.1节加 SATCN、UniSTOK 一句，末段加“已观测位置大多提供完整的历史”及邻居状态参与图传播一句；4.4节开头与结尾改为三个挑战的对应；结论第一段改为三个挑战。4.6、4.8节未改。
+3. **新增引用**：[48] SATCN（arXiv:2109.12144）、[49] UniSTOK v1（arXiv:2603.05301v1），`references.bib` 新增 `wu2021satcn`、`xie2026unistok`，`md_to_tex.py` 的 `CITE` 增加48、49。
+4. **核实到的事实**（不写入正文）：现有协议每个窗口只有一类事件，Unseen 目标的邻居没有 Join/Fault 节点；挑战二的核心情形尚未评价，提出 E1。ALFNet 的 Unseen MAE 只在 METR-LA 最低（PEMS-BAY 与 MoGERNN 持平，PEMS04 MoGERNN、PEMS08 MCPST 更低），正文只写“均位列前两名”。按测试集择优的场景组合在 PEMS08 上四场景平均 MAE 低于 ALFNet（37.717 vs 38.950），挑战三不依赖与组合的比较。
+5. **待补**：挑战二的验证句在 md 中以注释标出（E1 完成后补）；E1（必要）、E2（建议）均未运行，待作者同意。（同日作者答复“执行 E1 和 E2”，结果与写入见上一节。）
+6. **检查**：`check_intro_baseline_tradeoff.py` 增加1.7–4.2倍与37.6%–94.4%的核对，通过；协议统计脚本 `scripts/protocol_neighbor_states_20261205.py`，结果 `paper/experiments_20261205/protocol_neighbor_states_test_seed32.json`（只读调度、节点划分与邻接）；XeLaTeX 编译27页，无未定义引用、无 Overfull，PDF 为 `build/main_20261205.pdf`。
+7. **操作记录**：本轮开始时误以 `--help` 运行了 `md_to_tex.py`（脚本不解析参数，直接重写 sections）；比对确认重写结果与12-04最后一次编译所用的 sections 逐字相同，没有覆盖任何内容。
+
+## 2026-12-04 · 4.5、4.6、4.8 改用测试集（Claude）
+
+作者：“先用测试集跑一下看看效果，若是效果也可以，那就改用测试集”。决定记录见 `docs/ai/DECISIONS.md` 的 D-20261204-INTERVENTIONS-TEST。
+
+1. **数据**：没有重跑。测试集结果是同日删除 PatchSTG 时跑的（`paper/experiments_20261204/interventions/test/`），五个模型的检查点与验证集选定的一致，验证回放差均为0。窗口数：轨迹干预 METR-LA 1,425、PEMS-BAY 2,600、PEMS04 844、PEMS08 887；布局干预（历史波动较大的一半）713、1,300、422、444。
+2. **效果**（R30 计数，不写入正文）：轨迹6个设置中 ALFNet 最低 22/24（验证集19/24），布局12个设置中最低 44/48（验证集42/48），均达到 R20 的约80%，按作者的条件改用测试集。区间整体大于零的配对差：轨迹 84/96（验证集73/96），布局 169/192（验证集145/192）；区间整体小于零的：轨迹无，布局2个（METR-LA 与 PEMS08 的 q3 Dispersed，均为 Merlin）。
+3. **ALFNet 不是最低的设置**（R3，不写入正文）：轨迹中 PEMS04 的 Full 与 Join 6（STID 更低，ALFNet 分别高3.00%、1.29%）；布局中 METR-LA、PEMS-BAY 与 PEMS08 的 q3 Dispersed（Merlin，ALFNet 高7.36%、4.42%、7.83%）与 PEMS04 的 q6 Recent（STID，0.32%）。
+4. **正文改动**（数字由 `paper/experiments_20261204/figures_test/` 的 csv 与 summary.json 计算；同一计算在验证集上复现了改前正文的全部数字，以确认口径一致）：
+   - 4.1节实验概述：配对机制分析改为“在四个数据集的测试集上进行”；单因素超参数敏感性（4.7节、图6）仍在验证集。
+   - 4.5节：窗口数改为测试集的；读数中断改为“删除最近3步或6步读数后低5.74%–13.00%，全部中断时低8.02%–22.45%”（全部中断时四个数据集均最低，验证集为三个）；新增“在三个中断设置上，四个代表方法与 ALFNet 的配对差区间在四个数据集上都整体大于零”；加入干预下最低的数据集由 PEMS-BAY、PEMS04、PEMS08（0.34%–7.98%）改为 METR-LA、PEMS-BAY、PEMS08（2.32%–9.76%）；只保留最近3步时相对完整历史最多高 4.64%（METR-LA）→ 2.32%（PEMS-BAY，1.683对1.645）；METR-LA 中断序列为3.335、3.632、3.745、4.064；PEMS04、PEMS08 全部中断时 Merlin、STBP 与 STID 为 ALFNet 的1.92–2.31倍（原1.83–2.45），ALFNet 为42.230、37.813，降幅12.50%、22.45%（原7.75%、23.18%）。
+   - 4.6节：METR-LA 窗口数793 → 713；q=9 的降幅0.78%–13.32% → 0.52%–11.93%；原句“PEMS04 上只保留3步或6步读数时也均最低（0.94%–7.50%）”在测试集上不成立（PEMS04 的 q6 Recent 为 STID 更低），改为“Early 与 Middle Gap 两种布局下，只保留3步或6步读数时四个数据集上也均最低（0.17%–12.40%）”；q=6 时 Early 比 Recent 高14.6%、23.4%、19.9%、16.4%；Recent q=3 对 Early q=9 为4.500对4.926（METR-LA）、25.755对27.970（PEMS08）。
+   - 4.8节：完全中断时 ALFNet 在四个数据集上均为最低（4.064、2.599、42.230、37.813，验证集为三个）；与 MoGERNN 逐窗口比较的胜率69.5%、68.0%、59.6%、63.6%，平均差0.903、1.032、6.035、10.945（MoGERNN 平均 MAE 的18.2%、28.4%、12.5%、22.4%），中位数2.283对2.951、1.475对2.172、30.829对38.187、25.168对32.946；倍数改为1.92–2.31。示例窗口按原规则在测试集上重新选出，四个数据集的示例都换了窗口（R22）；PEMS04 示例中 Merlin、STBP 与 STID 的预测改为“明显低于真值”（平均偏差约 −114 至 −117），MAE 为114.183、116.640、114.669，ALFNet 为11.960。节末口径说明改为“测试集和种子32的权重，代表方法依据验证集选取”。
+   - 图4、图5、图8、图A1 的图注改为“测试集，种子32”；B.1 改为“与 MoGERNN 的配对差在全部24个设置上区间大于零；删除最近3步、6步或全部读数时，四个代表方法的区间在四个数据集上均大于零；PEMS-BAY 上六个设置的全部配对差区间都大于零”。
+   - 结论：干预句由“最近3步或6步读数中断时”改为“最近3步、6步或全部读数中断时”。
+5. **图件**：`scripts/plot_paper_figures_20261204.py --test` 改为把这四张图复制到论文目录（`figures/` 与 `imgs/` 下的 `fig3_response_4ds_test`、`fig4_layout_4ds_test`、`fig7_cases_4ds_test`、`figA_trajectory_diff_test`），`md_to_tex.py` 的 `FIG` 与 md 中的图片链接改指向这些文件；重新运行后的数值文件与 summary.json 与先前的测试集运行逐字节相同。原 `_val` 图件仍在 `figures/` 与 `imgs/` 下，不再被引用；验证集结果保留在 `paper/experiments_20261204/interventions/validation/` 与 `figures/`。
+6. **口径说明**：划分是在两种划分的结果都看过之后选定的，测试集的结果更有利。代表方法（三种子验证集 LifeAvg）、干预设置、窗口筛选规则与示例规则都没有改动。
+7. **写作规则**：R36 补充“选取只用验证集，干预结果在测试集上报告，图注、4.1节概述与4.8节末口径说明一致”。
+8. **校验**：`md_to_tex.py` 前确认 sections 与 md 的生成结果一致，生成后 sections 只在上述段落变化；`make_tables.py --check`、`make_appendix.py --check` 与 `check_intro_baseline_tradeoff.py` 通过；XeLaTeX 编译27页，无未定义引用与 Overfull，图4、5、8、A1 使用 `_test` 图件且图注为“测试集，种子32”，PDF 覆盖保存为 `build/main_20261204.pdf`。
+
+## 2026-12-04 · 删除比较方法 PatchSTG，主干组代表改为 STID（Claude）
+
+作者转达导师决定：“导师决定把PatchSTG从论文的对比算法里删除掉，对比算法本身就很多，其他的10个模型已经够了，而且我们的模型也没怎么用PatchSTG里面的模块，顶多参考了它的分区思想，放不放都可以，下面请你直接删除论文里和PatchSTG相关的内容，相关实验图和数据也需要更新”。决定记录见 `docs/ai/DECISIONS.md` 的 D-20261204-REMOVE-PATCHSTG。
+
+1. **主表与附录表**：`make_tables.py` 的 `GROUPS` 去掉 PatchSTG，表1、表2、表A1–A5 重新生成，排名标记不含 PatchSTG。导师工作簿另存为 `results_nopatchstg_20261204/main_phase_3seed_20261204.xlsx`（`scripts/nopatchstg_tables_20261204.py`，含 UIGNN 共11个方法）；`make_appendix.py` 与 `check_intro_baseline_tradeoff.py` 改读这份工作簿。各方法的数值与 12-03 版相同，只是不再列出 PatchSTG。ALFNet 的严格第一格为 METR-LA 33、PEMS-BAY 30、PEMS04 31、PEMS08 30，合计124/132（12-03 版为118/132）。未取得第一的8格（R3，不写入正文）：Unseen 的 PEMS-BAY RMSE（MoGERNN 更低1.66%）、PEMS04 MAE 与 RMSE（MoGERNN，2.06%、1.73%）、PEMS08 三项（MCPST，14.12%、10.99%、11.19%），以及 PEMS-BAY 的 Cold MAPE（Merlin，0.52%，ALFNet 第2）与 Ready MAPE（STBP，2.86%，ALFNet 第3）。
+2. **正文论断的改动**（数字由 `make_tables.py` 的 provenance 与 `check_intro_baseline_tradeoff.py` 重算）：
+   - 方法数量：摘要、引言（两处）、贡献、4.1节、图3图注、附录A首段、A.5、结论中的“十一个”改为“十个”；4.1节主干组只列 STGCN、STID 与 MetaDG。
+   - 引言第3段：Unseen 最优方法在 Steady 上高 14.5%–34.9% → 11.1%–32.9%；Steady 最优方法由“PatchSTG 或 STID”改为“STBP 或 STID”，在 Unseen 上高 15.2%–47.7% → 15.2%–33.2%。
+   - 摘要、引言结果段、贡献与结论：Fault 场景由“三项指标均位列前两名”改为与 Join 一样“在四个数据集上均为最低”；引言结果段的阶段论断由“Join 三个阶段与 Onset、Decay”扩展为全部六个阶段的 MAE 与 RMSE 最低。
+   - 4.2节：Fault 场景改写为三项指标全部最低，MAE 降幅 11.84%–17.96%；Steady 场景由“MAE 与 MAPE 最低，MAE 低0.53%–4.30%”改为三项指标都最低，MAE 低2.05%–7.50%；METR-LA 上 Steady 与 Fault 的最强比较方法由 PatchSTG 改为 STBP。LifeAvg 的 MAE 降幅区间仍为 5.59%–14.95%（METR-LA 由相对 PatchSTG 改为相对 MoGERNN，12.25%）。
+   - 4.3节：改为“全部六个阶段的 MAE 与 RMSE 在四个数据集上均为最低；METR-LA、PEMS04 与 PEMS08 上六个阶段的三项指标均为最低”；Fault 段改为三个阶段三项指标全部最低，MAE 降幅 Onset 4.59%–9.99%、Decay 4.40%–15.19%、Outage 12.27%–17.86%（原 Outage 段写“均位列前两名”和 RMSE 降幅）。Join 段的数字不变。
+   - 相关工作2.4节删去 PatchSTG 一句；A.5 删去 PatchSTG 的训练设置（梯度裁剪、学习率）以及身份参数替换名单中的 PatchSTG。
+   - 引用：初稿保留了3.3节与引言对 PatchSTG 论文（原 [19]）的空间分区引用，并请作者确认；作者答复“一并删除”，处理见第9条。
+3. **代表方法**：按 R36 的原规则，在剩余方法中重算（三种子验证集 LifeAvg MAE 与组内最优之比，四个数据集取平均）。只有主干组变化：STID 1.0175、MetaDG 1.0244、STGCN 1.0310，STID 入选，其余三组仍为 MoGERNN、Merlin、STBP。4.5节写明代表方法改为 STID。
+4. **配对干预（4.5、4.6、4.8节，验证集，种子32）**：`scripts/paired_interventions_nopatchstg_20261204.py` 只运行 STID（验证集回放差为0），其余四个模型的结果从 12-03 复制，检查点 SHA256 一致。图4、图5、图8、图A1 由 `scripts/plot_paper_figures_20261204.py` 重绘。
+   - 计数（R30，不写入正文）：轨迹6个设置中 ALFNet 最低 19/24（12-03 的 PatchSTG 版为12/24），布局12个设置中最低 42/48（原27/48），均达到 R20 的约80%。
+   - ALFNet 不是最低的设置（R3）：轨迹中 METR-LA 的 Join 3、Join 6（STID 3.269、3.242 对 ALFNet 3.389、3.292）与 Outage（STBP 4.194 对 4.227），PEMS04 与 PEMS08 的 Full（STID 23.934 对 24.590，19.048 对 19.068）；布局中 METR-LA 的 q3 Dispersed（Merlin）、q3 Middle gap、q3 Recent、q6 Middle gap（STID），PEMS-BAY 与 PEMS08 的 q3 Dispersed（Merlin）。区间整体小于零的配对差：轨迹中 METR-LA Join 3 的 STID；布局中 METR-LA q3 Middle gap 的 Merlin 与 STID、q3 Dispersed 的 Merlin。
+   - 正文改写：4.5节由“完整历史以及删除最近3步或6步时四个数据集均最低”改为“删除最近3步或6步读数时四个数据集均最低，MAE 低0.60%–12.76%；PEMS-BAY、PEMS04 与 PEMS08 上加入与全部中断时也最低（0.34%–7.98%、3.59%–23.18%）；与 MoGERNN 的配对差在全部24个设置上区间大于零”；全部中断时 PEMS08 相对最强代表方法的降幅由13.15%改为23.18%，急剧上升的方法补上 STID。4.6节保留9步读数的结论不变，补降幅0.78%–13.32%；PEMS04 的降幅由2.36%–7.50%改为0.94%–7.50%。按 R30 删去 4.5、4.6 与 B.1 中“96个配对差值中82个”“192个中162个”一类混算计数，B.1 改为与 MoGERNN 的逐设置结论及 PEMS04、PEMS08 中断设置的结论。结论中“保留完整历史以及最近3步或6步读数中断时均最低”在 STID 下不成立（PEMS04、PEMS08 的 Full），改为“最近3步或6步读数中断时，以及保留9步读数的各种时间布局下均最低”。
+   - 4.8节：示例窗口按事先固定的规则（ALFNet 在五个模型中最低的窗口里，相对最强比较方法的收益最接近中位数的一个）重新选出，因为五个模型的集合变了，四个数据集的示例都换了窗口（R22）。PEMS04 示例改为 Merlin、STBP 与 STID 的 MAE 30.442、29.732、35.365，ALFNet 6.388。分位数论断（PEMS04、PEMS08 上第10、25、50、75百分位最低）与“1.83–2.45倍”经重算仍成立。
+5. **测试集版本（探索性，未入稿）**：同样的设置在测试集上，轨迹最低 22/24（不最低的为 PEMS04 的 Full 与 Join 6，均为 STID），布局最低 44/48；Outage 下 ALFNet 在四个数据集上均最低，且与四个代表方法的配对差区间都大于零。图在 `paper/experiments_20261204/figures_test/`。
+6. **保留节点比例（4.7节、图7、表A8）**：主干组代表改为 STID 后，STID 在30、70、90三个比例上以种子32重新训练（训练计划 `eadabec7`，`scripts/ratio_stid_20261204.py`，沿用三种子主实验的基线训练流程与 STID 最终配置，不重新调参）；三次运行均正常结束，最优轮次11、13、16，无跳过步。按验证集选点后各测试一次（测试计划 `3207b54e`），验证回放差均为0；比例50沿用主实验种子32的 STID。正文改动：LifeAvg MAE 降幅 15.04%、15.63%、**8.25%**、8.46%（12-03 PatchSTG 版第三个为5.21%）；RMSE 4.31%–10.56%、MAPE 10.08%–16.56% 不变；“分场景看”一句补回“Fault 场景的 RMSE”（STID 版下四个比例均最低）。图7的20个 MAE 点中 ALFNet 最低13个（65%，与 STGCN 版、PatchSTG 版相同），全表60格中最低46格，仍低于 R20 的约80%，图维持在正文，请作者决定；作者答复“留在正文”，图7保留在正文，不改动（R20 据此补充）。不最低的 MAE 点：33.8%的 Steady（STBP）、Join（Merlin）、Fault（STBP），43.5%的 Unseen（MoGERNN）、Steady（STBP）、Fault（Merlin），14.5%的 Steady（STBP，差0.05%）。
+7. **校验**：`make_tables.py --check`、`make_appendix.py --check`（表1–3、表A1–A8 与 md 一致，工作簿核对2,244格）与 `check_intro_baseline_tradeoff.py` 通过；改前确认 `sections/` 与 06b3b51 的 md 生成结果逐字节一致，再运行 `md_to_tex.py`；XeLaTeX 编译通过，27页，无未定义引用与 Overfull，PDF 存为 `build/main_20261204.pdf`。生成的 sections 中不再出现 PatchSTG（当时引言与3.3节仍引用原 [19]，随后按第9条删除，PDF 已重新编译）。
+8. **新增写作规则 R37**（`WRITING_RULES_CN.md` 第3节）：比较方法集合变化时整体重算，被删方法的引用一并删除（后半句按第9条修正）。
+9. **删除 PatchSTG 论文的引用**（作者答复“一并删除”）：
+   - 引言“这些模块借鉴了……”删去“空间分区交互 [19]、”；3.3节“空间分区与两阶段注意力”段删去“参照空间分区的做法 [19]，”；相关工作2.4节末句删去针对 PatchSTG 的对比分句“空间分区注意力只用于生成条件特征，不直接输出预测”；参考文献删去原 [19] Fang et al.（KDD 2025）。
+   - md 参考文献由48条改为47条，原 [20]–[48] 顺次改为 [19]–[47]（正文、附录中的引用编号同步改），`md_to_tex.py` 的 `CITE` 映射同步重排。核对：重排前后 `md_to_tex.py` 生成的 sections 逐字相同；47条文献的首作者与映射的引用键一一对应。`references.bib` 中的 `fang2025efficient` 条目保留（plainnat 只列出被引用的条目，不会出现在 PDF）。
+   - 3.3节的空间分区（KD-tree 或 BFS 划分）与 B.3 的分区对比实验是 ALFNet 自身的设计与实验，未改动。
+   - 校验：`md_to_tex.py` 前确认 sections 与 md 的生成结果一致；生成后 sections 中不再出现 `fang2025efficient`；`make_tables.py --check`、`make_appendix.py --check` 与 `check_intro_baseline_tradeoff.py` 通过；XeLaTeX 编译27页，无未定义引用与 Overfull，参考文献47条，PDF 文本中不再出现 Fang 与 PatchSTG，覆盖保存为 `build/main_20261204.pdf`。BibTeX 的7条 volume/number 警告是原有的，与本次无关。
+
+## 2026-12-03 · PatchSTG 换为加梯度裁剪的重训结果、删除长时域实验、代表基线每组一个（Claude）
+
+作者意见：“删除长时域实验，主表用新的 PatchSTG 数值，其余涉及到的实验也需要修改数值和绘制的图，还有最后在四类相关工作中选的每类最优模型其实不用每个数据集一个，不太统一，每类里面根据模型的总体表现只选一个即可，则相关实验的图还需要重新绘制”。决策记录 D-20261203-PAPER-PATCHSTG-REPS。
+
+1. **删除长时域**：4.2节“延长预测时域”三段与原图3、附录A.6（表A9、表A10）、第4节开头 RQ1 中的“延长预测时域后能否保持”及实验概览中的两小时与四小时、4.1节“长时域预测”、附录A首段的表A9与表A10、引言结果段的四小时句、结论的四小时句与局限中的“长时域预测”。原图4–9依次改为图3–8；`md_to_tex.py` 的 FIG、APP_TAB 同步，`make_appendix.py` 删去长时域表与 `--horizons-only`。长时域的数据与脚本仍在 `results_horizons_20261128/`、`results_patchstg_clip5_20261203/`，未删除。
+2. **主表换为新 PatchSTG**：表1、表2、表A1–A5 与图3（阶段降幅）的 PatchSTG 为加裁剪重训的测试结果（测试计划 `52414cb9`）。数据入口改为 `scripts/patchstg_clip5_tables_20261203.py`；导师工作簿另存为 `results_patchstg_clip5_20261203/main_phase_3seed_20261203.xlsx`，`make_appendix.py` 与引言核对脚本改读它。按论文11个方法，ALFNet 第一的格数为 METR-LA 33、PEMS-BAY 30、PEMS04 25、PEMS08 30（原 33/28/30/30）。
+3. **正文论断的改动**（数字由 `make_tables.py` 的 provenance 逐格重算）：
+   - LifeAvg（含逐种子比较）、Join、Unseen 与 Join 三个阶段的论断与数字都不变。
+   - Fault：原“三项指标在四个数据集上全部最低，MAE 低4.57%–15.02%”。PEMS04 上 Fault 的 MAE、RMSE 排第二（比 PatchSTG 高2.09%、2.05%），改为“三项指标均位列前两名”，并写 MAPE 在四个数据集上均最低（0.59%–31.95%）。摘要、引言、贡献、结论同步为“Join 与 Fault 均位列前两名，其中 Join 全部最低”。
+   - Steady：原“MAE 与 RMSE 均最低，MAE 低0.34%–4.32%”。PEMS04 的 Steady RMSE 排第二（高0.05%），改为“MAE 与 MAPE 均最低，MAE 低0.53%–4.30%”。
+   - 4.2节 METR-LA 各场景最强方法：Steady 与 Fault 由 STBP 改为 PatchSTG。
+   - 4.3节：原“每个阶段的 RMSE 都最低”。PEMS04 的 Outage 三项指标排第二（MAE 比 PatchSTG 高25.22%，RMSE 高22.26%，MAPE 高34.30%），改为“Join 三个阶段与 Onset、Decay 的 MAE 与 RMSE 在四个数据集上均最低；METR-LA 与 PEMS08 六个阶段的三项指标均最低”。Onset、Decay 的 MAE 降幅改为2.85%–9.99%、0.31%–11.69%。Outage 改为“四个数据集均位列前两名，METR-LA、PEMS-BAY、PEMS08 上均最低，RMSE 降低6.74%–17.07%”。
+   - 引言第三段：Unseen 最优方法在 Steady 上高14.5%–34.9%（原11.1%–32.9%），Steady 最优方法改为“PatchSTG 或 STID”，在 Unseen 上高15.2%–47.7%（原15.2%–33.2%）；`check_intro_baseline_tradeoff.py` 通过。
+   - 正文未叙述的不利格（R3）：PEMS04 的 Steady RMSE、Fault MAE/RMSE、Outage 三项，均由 PatchSTG 领先；PEMS-BAY 的 Cold MAPE 第二、Ready MAPE 第四（与旧版相同）。
+4. **A.5 披露**：PatchSTG 与公开代码相同，每次更新前梯度范数裁剪到5，学习率 $2\times10^{-3}$ 不变，未使用公开代码的分段衰减（`references/PatchSTG/main.py` 的 MultiStepLR，第1、35、40轮减半）。此前审计记录写的“MoGERNN 也去掉了官方调度器”不准确：其 argparse 默认值为 plateau，但官方训练脚本 `references/MoGERNN/scripts/MoGERNN-train.sh` 显式使用 `--scheduler None`，与本文一致，故不披露。
+5. **代表基线**：4.5节改写选取规则（见决策记录）；图4、图5图注删去“灰色标记在不同数据集上为 STGCN 或 PatchSTG”。
+6. **复现性**：06b3b51 改动了2026-11计划登记过的8个代码与测试文件，旧报告函数的哈希校验失败。新数据入口只对这8个文件、且只在其内容恰为06b3b51版本时放行。不替换 PatchSTG 时重新生成的表1–3、`phase_gain_3seed.csv` 与 `provenance.json` 与已提交版本逐字节一致。
+7. **保留节点比例（4.7节、图7、表A8）**：PatchSTG 以 clip-5 配方在 METR-LA 的 30/70/90 个保留节点池上重训。
+   - 训练计划 `09ed7d63`，最佳轮次 16/21/38；测试计划 `59dc638e`，3/3 通过。
+   - 50 个节点的池沿用主实验种子32的测试表。
+   - 表A8 与图7 中骨干类的代表由 STGCN 换为 PatchSTG。
+   - 正文：LifeAvg MAE 降幅由 15.04%、15.63%、8.25%、8.46% 改为 15.04%、15.63%、5.21%、8.46%。70 个节点时最强的比较方法现为 PatchSTG。RMSE 与 MAPE 的区间不变。
+   - 删去“Fault 场景的 RMSE 在四个比例下都最低”：70、90 个节点时 PatchSTG 更低（6.329 < 6.420，6.165 < 6.373）。Unseen MAPE 仍在四个比例下最低。
+   - 图7 的 20 个 MAE 点中，ALFNet 最低 13 个，与 STGCN 版相同。未达 R20 的80%，不在正文叙述（R3）。不是最低的点：30 Steady（PatchSTG）；70 Steady、Join、Fault（PatchSTG、Merlin、PatchSTG）；90 Unseen（MoGERNN）、Steady 与 Fault（PatchSTG）。
+   - 全部 132 格中 ALFNet 最低 77 格。
+   - `make_appendix.py --write-md` 改写了表A1–A5、A8，`--check`、`make_tables.py --check` 与 `check_intro_baseline_tradeoff.py` 均通过。
+8. **配对干预（4.5、4.6、4.8节）尚未改写正文**：换为统一代表后，验证集上 ALFNet 最低的臂数下降。
+   - 轨迹臂：21/24 → 12/24。区间大于0的有 65/96，小于0的有 4 个，均为 PatchSTG。
+   - 布局臂：41/48 → 27/48。区间小于0的有 10 个：PatchSTG 8 个，Merlin 2 个。
+   - 应作者要求（“4.5/4.6/4.8用测试集跑一下看看结果怎么样”），同一组模型、窗口规则与干预在测试集上探索性地运行了一次（`scripts/paired_interventions_test_20261203.py`）。结果：轨迹臂 18/24，布局臂 37/48；Outage 下 ALFNet 与 PatchSTG 的差在 METR-LA、PEMS-BAY、PEMS04 上区间跨0，在 PEMS08 上 ALFNet 更低。
+   - 测试集版本的图与汇总只在 `paper/experiments_20261203/figures_test/`，没有放进论文。
+   - 正文用哪一种划分由作者决定。在看到验证集结果后改用测试集，属于按结果选择，需在正文或附录说明。
+   - 待改写的位置：4.5、4.6、4.8节的结果段，附录 B.1 的“82/96”，以及结论中“在保留完整历史以及最近3步或6步读数中断时均取得最低的平均 MAE”一句。按两种划分，这句话目前都不成立：验证集上 PatchSTG 在 PEMS-BAY、PEMS04 的 Full 下更低；测试集上 PatchSTG 在 PEMS04 的 Full 与 Fault 6 下更低。
+9. **写作规则**：新增 R36（机制分析每类只选一个代表，四个数据集统一，按验证集总体表现事先确定）。
+
 ## 2026-12-01 · 改写“延长预测时域”的问题、设置与解释（4.2节图3、附录A.6，Claude）
 
 作者意见：4.2节“延长预测时域”（图3）与附录A.6的文字有问题，开头不合适，实验场景交代不清、有歧义。Codex 给出的开头改写已逐条审核，未直接采用。

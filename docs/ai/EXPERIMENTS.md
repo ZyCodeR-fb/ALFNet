@@ -1,5 +1,177 @@
 # Experiment evidence index
 
+## 2026-12-05 E1 neighbour join/failure and E2 mixed-state windows (test, seed 32, inference only)
+
+Authority: author, 2026-12-05: "执行 E1 和 E2" (plan in
+`paper/latex_neurips_20261020/notes/INTRO_THREE_CHALLENGES_PLAN_20261205_CN.md` §4). No training.
+Models: ALFNet + the R36 representatives MoGERNN, Merlin, STBP, STID (seed-32 checkpoints from
+`paper/experiments_20261204/interventions/test/<DS>/selection.json`; validation replay difference 0.0 for all 20).
+Design registered before the test set was opened (`test/<DS>/design.json`, seed 20261205, script SHA256
+`cf0a4be8…` unchanged at run time). Commands, from the repository root:
+
+    python scripts/neighbor_mixed_states_20261205.py register
+    CUDA_VISIBLE_DEVICES=0 python scripts/neighbor_mixed_states_20261205.py run --dataset <DS>   # four processes, one GPU
+    python scripts/neighbor_mixed_states_20261205.py summarize
+
+Outputs: `paper/experiments_20261205/neighbor_mixed/test/` (`summary.json`, `<DS>/<model>.npz`,
+`<DS>/<model>_audit.json`), logs in `paper/experiments_20261205/neighbor_mixed/logs/`.
+Bootstrap: 2,000 window resamples, seed 20261113.
+
+E1: all protocol Unseen windows (1,595 / 2,601 / 844 / 888); targets = the window's Unseen cohort;
+intervened nodes = one-hop undirected neighbours with readings in the protocol (mean 64.9 / 104.9 / 30.3 / 18.3,
+31.3% / 32.3% / 9.9% / 10.8% of nodes). Settings N0, J3, J6, F3, F6, F12, Mix6.
+ALFNet lowest Unseen MAE in 21/24 event settings (all cells 72/84); lowest on all four datasets for J3, F3, F6
+(reduction vs strongest representative 0.14-23.72%). Neighbour failure F3/F6/F12 vs N0: MoGERNN +6.0-47.2%,
+ALFNet +0.9-22.5%, ALFNet smaller in 12/12. Merlin and STID are unchanged across settings (node-wise STID
+backbone). Not lowest: PEMS04 MAE N0/J6/Mix6 (MoGERNN), PEMS04 RMSE all settings (MoGERNN), PEMS08 F12 (STID).
+
+E2: every test window (6,378 / 10,401 / 3,376 / 3,549) holds four disjoint 5% cohorts (10 / 16 / 15 / 8 nodes):
+Unseen and Join from test held-out nodes, Fault and Steady from known nodes, m uniform over 1-12,
+clustered/scattered alternating. ALFNet lowest in 58/60 cells; equal-weight four-group average lowest on all
+three metrics on all four datasets (MAE -11.09 to -15.73%, RMSE -7.83 to -12.94%, MAPE -15.26 to -32.99%).
+Not lowest: PEMS04 Unseen RMSE (MoGERNN 97.347 vs 101.575), PEMS04 Steady MAE (STID 23.008 vs 23.012).
+
+Paper: Sections 1, 4.2, 4.5, 5 and Appendix B.4 with Tables A9-A10
+(`tables/app_mixed.tex`, `tables/app_neighbor.tex` from `_scripts/make_appendix.py`).
+
+## 2026-12-04 PatchSTG removed: STID as backbone representative (interventions and ratio scan)
+
+Authority: author relaying the advisor, 2026-12-04 (D-20261204-REMOVE-PATCHSTG). The unchanged
+one-per-group rule without PatchSTG picks STID (STID 1.0175, MetaDG 1.0244, STGCN 1.0310).
+
+Paired interventions, seed 32 (`scripts/paired_interventions_nopatchstg_20261204.py`; only STID run,
+validation replay 0 on all four datasets; ALFNet, MoGERNN, Merlin, STBP copied from
+`paper/experiments_20261203/` with matching checkpoint SHA256). Outputs in
+`paper/experiments_20261204/interventions/{validation,test}/`, figures by
+`scripts/plot_paper_figures_20261204.py` in `paper/experiments_20261204/figures{,_test}/`.
+
+| Measure | Validation (not reported since D-20261204-INTERVENTIONS-TEST) | Test (paper since D-20261204-INTERVENTIONS-TEST) |
+|---|---|---|
+| Trajectory arms, ALFNet lowest | 19/24 (per ds 3, 6, 5, 5) | 22/24 (6, 6, 4, 6) |
+| Trajectory pairs, interval > 0 | 73/96 | 84/96 |
+| Trajectory pairs, interval < 0 | 1 (STID, METR-LA Join 3) | 0 |
+| Layout arms, ALFNet lowest | 42/48 (8, 11, 12, 11) | 44/48 (11, 11, 11, 11) |
+| Layout pairs, interval > 0 | 145/192 | 169/192 |
+| Layout pairs, interval < 0 | 3 (Merlin 2, STID 1; METR-LA q3) | 2 (Merlin) |
+
+Outage mean MAE, validation: ALFNet lowest on PEMS-BAY, PEMS04, PEMS08 (2.563, 45.857, 34.370);
+METR-LA STBP 4.194 vs ALFNet 4.227. Test: ALFNet lowest on all four (4.064, 2.599, 42.23, 37.81),
+paired intervals > 0 against all four representatives.
+Later on 2026-12-04 the paper switched Sections 4.5/4.6/4.8 and Figure A1 to the test column above
+(D-20261204-INTERVENTIONS-TEST; no rerun; `plot_paper_figures_20261204.py --test` now copies
+`*_4ds_test.pdf`/`figA_trajectory_diff_test.pdf` into the LaTeX folders, values identical to the earlier run).
+
+Ratio scan, METR-LA, seed 32 (`scripts/ratio_stid_20261204.py`): training plan `eadabec7`
+(STID pools 30/70/90, best epochs 11/13/16, no skipped steps, no flags), test plan `3207b54e`
+(validation replay 0). Results: `artifacts/evaluation/ratio_stid_test_20261204/3207b54e…/test_results.json`.
+Test LifeAvg MAE: pool 30 ALFNet 3.992 (next MoGERNN 4.699), 50: 3.842 (MoGERNN 4.554),
+70: 4.636 (Merlin 5.053), 90: 4.721 (MoGERNN 5.158). LifeAvg reductions MAE 15.04/15.63/8.25/8.46%,
+RMSE 4.31-10.56%, MAPE 10.08-16.56%. Figure 7 MAE points with ALFNet lowest: 13/20; all cells 46/60.
+
+Three-seed tables without PatchSTG (10 methods): ALFNet strictly first in 124/132 cells
+(33, 30, 31, 30). Workbook: `paper/latex_neurips_20261020/results_nopatchstg_20261204/`.
+
+## 2026-12-03 One representative per group: paired interventions and ratio scan
+
+Representatives are fixed on validation for all four datasets, before any intervention
+(`scripts/paired_interventions_20261203.py select`). The rule takes the mean over datasets
+of the three-seed validation LifeAvg MAE divided by the group best. Picks: MoGERNN, Merlin,
+STBP and PatchSTG (clip-5). Ratios in the backbone group: PatchSTG 1.0191, STID 1.0266,
+MetaDG 1.0337, STGCN 1.0399.
+
+Paired interventions, validation, seed 32
+(`paper/experiments_20261203/interventions/validation/`):
+- trajectory arms, ALFNet lowest: 12/24 (was 21/24 with per-dataset picks);
+- trajectory intervals > 0: 65/96; < 0: 4, all PatchSTG;
+- layout arms (drawn half), ALFNet lowest: 27/48 (was 41/48);
+- layout intervals > 0: 132/192; < 0: 10 (PatchSTG 8, Merlin 2).
+
+Exploratory test-split run of the same arms, models and windows rule
+(`scripts/paired_interventions_test_20261203.py`). User request after the validation
+counts were known: "4.5/4.6/4.8用测试集跑一下看看结果怎么样". Every validation replay
+delta was 0, and the state-arm replays of join/fault were 0. Windows per dataset:
+1425 / 2600 / 844 / 887. Results:
+- trajectory: ALFNet lowest 18/24; intervals > 0 79/96, < 0 1 (PatchSTG);
+- layout: ALFNet lowest 37/48; intervals > 0 149/192, < 0 5 (PatchSTG 3, Merlin 2).
+- Outage mean MAE, ALFNet vs PatchSTG: 4.064/4.003, 2.599/2.583, 42.23/39.92 and
+  37.81/46.79. The paired intervals contain 0 on the first three datasets; ALFNet is lower
+  on PEMS08.
+
+Outputs: `paper/experiments_20261203/interventions{,_state}/test/` and
+`paper/experiments_20261203/figures_test/` (`plot_paper_figures_20261203.py --test`).
+They are not copied into the paper. Whether the paper uses them is the author's decision,
+and it must be disclosed as chosen after the validation results.
+
+Ratio scan, METR-LA, seed 32. Training plan `09ed7d63` trains PatchSTG clip-5 at pools
+30/70/90:
+- best epochs 16/21/38;
+- validation LifeAvg MAE 4.819/4.828/5.044.
+
+Test plan `59dc638e` ran 3/3 tests, all passed. Pool 50 reuses the main seed-32 test.
+- ALFNet LifeAvg is lowest at every pool on all three metrics.
+- MAE improvement: 15.04 / 15.63 / 5.21 / 8.46%.
+- ALFNet is lowest in 77/132 cells over scenarios and phases, and in 13/20 MAE points of
+  Figure 7 (unchanged from the STGCN version).
+
+Results: `artifacts/evaluation/ratio_patchstg_clip5_test_20261203/59dc638e…/test_results.json`.
+
+## 2026-12-03 PatchSTG clip-5 test complete
+
+Test plan `52414cb9` (`scripts/test_patchstg_clip_20261203.py`) ran 15 evaluations and all
+passed. These were 12 main checkpoints and the paired-horizon tests H12/H24/H48. Every
+validation replay delta was 0, and the paired origins and hashes matched cf13502e.
+
+Main test, 11 paper baselines, ALFNet first cells, old -> new:
+- METR-LA 33 -> 33
+- PEMS-BAY 28 -> 30
+- PEMS04 30 -> 25; PatchSTG now wins Steady RMSE, Fault MAE/RMSE and Outage x3
+- PEMS08 30 -> 30
+- Total 121 -> 118 of 132. LifeAvg is still lowest everywhere (5.59-14.95%).
+
+Horizons: PatchSTG LifeAvg MAE is now 4.857/5.025/5.133, monotone. ALFNet firsts are
+unchanged at 33, 29 and 18 (47/66). Improvement is 14.82% at H24 (was 18.06%) and 12.65%
+at H48 (was 9.79%). At four hours PatchSTG is still lowest on Steady and Fault.
+
+Representative baselines of group 4 change on all four datasets, so Figures 5, 6 and
+Section 4.8 need reruns.
+[Test report and claim list](../../paper/latex_neurips_20261020/results_patchstg_clip5_20261203/TEST_CN.md)
+
+## 2026-12-02 PatchSTG retrain with released gradient clipping (14/14 trained, validation only)
+
+Plan `67b3e9d8` covers 14 runs: four datasets x seeds 32/42/52, plus METR-LA
+H24/H48. All runs are train/validation only, with at most 4 concurrent jobs.
+Preflight passed for all six configs. Peak reserved memory was at most 0.53 GiB.
+Clipping was active in every smoke step: mean pre-clip norm was 59 on METR-LA
+and 938 on PEMS04. The METR-LA seed-32 gate starts stage 2 only if the training
+loss falls to 0.85 of its epoch-0 value within five epochs.
+Queue launched at 2026-12-02 10:20 (pid 1502668).
+The gate failed at 10:33: the five-epoch training-loss ratio was 0.885.
+The other 13 runs are held (`held_gate_failed`); nothing else was launched.
+The gate run finished at 11:34 after 35 epochs. Best epoch 24, validation
+LifeAvg MAE 5.2065, minimum training loss 3.449. Training loss was 5.3-6.0 for
+epochs 0-5 and fell normally from epoch 6. The old failed run reached 6.055 with
+best epoch 0. The unclipped seeds 42/52 reached 4.972/5.100.
+Author release on 2026-12-03, based on validation only. ALFNet seed 32 beat this
+run in 33/33 cells. On seed-32 validation, ALFNet is first among 13 methods in
+29/33 cells; the 4 exceptions are UIGNN and Merlin cells, not PatchSTG. The stage-2
+queue (`run_patchstg_clip_stage2_20261203.py`, pid 1955046) started at 00:06 with
+the 13 released runs and the same recipe.
+All 14 runs completed by 2026-12-03 03:28 (`COMPLETE.json` passed, no flags, no
+guard events or skipped batches). Validation only; no test access. Comparison of
+the 3-seed means over 33 cells, old -> new PatchSTG:
+- Cells where ALFNet beats PatchSTG: METR-LA 33->29, PEMS-BAY 29->33, PEMS04
+  33->24, PEMS08 33->33.
+- Cells where ALFNet is first among 13 methods: 29->25, 25->29, 30->21, 31->31;
+  in total 115->106 of 132.
+- PatchSTG gains are on known-node scenarios. On METR-LA it wins Steady MAPE and
+  Outage. On PEMS04 it wins Steady, Fault and Decay (MAE/RMSE) and Outage, where
+  it is 17-19% ahead.
+- ALFNet still leads LifeAvg MAE by 13.0/13.1/15.4/19.9%.
+- H24/H48 against ALFNet are almost unchanged: 21->21 and 18->17 of 33.
+[Analysis](../../artifacts/experiments/patchstg_clip5_20261202/67b3e9d84d23e7e624e0f280015fe42367fb31754a4f478c47ecad57442b210c/analysis/val_compare.json)
+[Release record](../../artifacts/experiments/patchstg_clip5_20261202/67b3e9d84d23e7e624e0f280015fe42367fb31754a4f478c47ecad57442b210c/RELEASE_STAGE2.json)
+[Queue status](../../artifacts/experiments/patchstg_clip5_20261202/67b3e9d84d23e7e624e0f280015fe42367fb31754a4f478c47ecad57442b210c/queue_status.json)
+
 ## 2026-11-28 METR-LA paired forecast-horizon test complete
 
 Plan `cf13502e`, 18 validation replays and 18 tests on 6,342 common origins.

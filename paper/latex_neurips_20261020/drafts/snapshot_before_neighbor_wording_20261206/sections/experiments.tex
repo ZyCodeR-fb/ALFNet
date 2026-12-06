@@ -1,0 +1,124 @@
+\section{实验}\label{sec:exp}
+实验回答四个问题。\textbf{RQ1}：在动态 OS 下，ALFNet 的预测误差是否低于已有方法，优势出现在哪些场景和阶段（\ref{sec:4_2}、\ref{sec:4_3}节）？\textbf{RQ2}：各组件分别起多大作用（\ref{sec:4_4}节）？\textbf{RQ3}：预测目标不变时，预测如何随本地读数、邻居读数以及读数的时间位置而变化（\ref{sec:4_5}节）？\textbf{RQ4}：在单个样本上，预测行为是什么样的（\ref{sec:4_7}节）？\ref{sec:4_6}节考察保留节点的比例。主比较在测试集上使用三个随机种子，其余实验在测试集上使用种子32，超参数敏感性在验证集上评价（附录B.3）。
+
+\subsection{实验设置}\label{sec:4_1}
+
+\textbf{数据集与划分。} METR-LA 与 PEMS-BAY 来自~\citep{li2018diffusion}，预测交通速度；PEMS04 与 PEMS08 来自~\citep{guo2019attention}，预测交通流量。四个数据集均以5分钟为采样间隔，使用过去12步预测未来12步。
+
+\begin{center}
+\small
+\sbox0{\input{tables/datasets}}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi
+\end{center}
+
+时间按60\%／20\%／20\%顺序划分为训练、验证和测试时段。在拓扑已知的归纳设置下，训练只使用已知节点的动态信号，验证与测试分别引入各自的保留节点，标准化统计量只由训练时段的已知节点计算。随机种子（32、42、52）同时决定节点划分与模型初始化。
+
+\textbf{场景与阶段。} Unseen、Steady、Join 与 Fault 四类场景（\ref{sec:3_1}节）在训练时等配额地在已知节点上模拟；评价时 Unseen 与 Join 在保留节点上构造，Steady 与 Fault 在已知节点上构造。Join 按事件持续步数 $m$ 分为冷启动（Cold，$m=1$）、预热（Warm，$2\le m\le 11$）与就绪（Ready，$m=12$）三个阶段，Fault 按相同区间分为中断初期（Onset）、证据衰减（Decay）与完全中断（Outage）。所有方法共享划分、预测目标、数据暴露边界与评价掩码（协议细节见附录A.3）。
+
+\textbf{比较方法。} 十个比较方法按其原本面向的研究方向分为第\ref{sec:related}节的四组：（1）未观测位置的归纳预测：MoGERNN~\citep{zhou2025mogernn} 与 SLPF~\citep{liu2025spatiotemporal}；（2）不完整观测下的预测：GinAR~\citep{yu2024ginar} 与 Merlin~\citep{yu2025merlin}；（3）传感网络变化与跨路网泛化：STONE~\citep{wang2024stone}、MCPST~\citep{fofanah2026pimcst} 与 STBP~\citep{liu2026general}；（4）时空预测主干：STGCN~\citep{yu2018spatio}、STID~\citep{shao2022spatial} 与 MetaDG~\citep{zou2026meta}。所有方法都在本文的协议下重新训练，推理时都不更新参数（实现见附录A.2）。\ref{sec:4_2}节末段与\ref{sec:4_5}–\ref{sec:4_7}节的分析在每组中取一个代表方法：以三个种子的验证集 LifeAvg MAE 计算每个方法与组内最优者之比，取它在四个数据集上平均最小者，即 MoGERNN、Merlin、STBP 与 STID。
+
+\textbf{指标与实现。} MAE、均方根误差（RMSE）与平均绝对百分比误差（MAPE）均在原速度（流量）尺度上计算，MAPE 的分母以 $10^{-6}$ 为下限，三项指标均越低越好，表中的排名按未舍入的数值计算。各场景内按日历与事件进展分层平衡汇总，四类场景等权平均得到 LifeAvg。ALFNet 在四个数据集上采用相同的网络结构，按验证集 LifeAvg MAE 选择权重；训练设置与各数据集的设置见附录A.1。
+
+\subsection{总体与分场景预测性能（RQ1）}\label{sec:4_2}
+
+\textbf{ALFNet 的综合误差最低，优势集中在观测变化的场景。} 表\ref{tab:main_speed}与表\ref{tab:main_flow}给出三个随机种子的测试结果。ALFNet 的 LifeAvg 三项指标在四个数据集上均为最低，MAE 比最强的比较方法低5.59\%–14.95\%，按单个种子比较也都最低。在本地读数随接入而增加、随失效而中断的 Join 与 Fault 场景下，ALFNet 的三项指标在四个数据集上全部最低，MAE 分别低3.86\%–6.55\%与11.84\%–17.96\%（挑战一）；在全程没有本地读数的 Unseen 场景下，三项指标均位列前两名（挑战二）；读数完整的 Steady 场景下三项指标同样最低。各场景误差最低的比较方法并不相同，例如 METR-LA 上 Unseen 为 MoGERNN，Steady 与 Fault 为 STBP，Join 为 MetaDG，而 ALFNet 用同一组参数在四类场景上都位列前两名（挑战三）。
+
+\begin{table}[tbp]
+\caption{\textbf{METR-LA 与 PEMS-BAY 上的预测性能（测试集，三个种子）。}每格上行为 MAE / RMSE / MAPE(\%) 的均值，下行为样本标准差；红色加粗为最优，蓝色下划线为次优。}
+\label{tab:main_speed}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\sbox0{\input{tables/main_speed}}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi
+\end{table}
+
+\begin{table}[tbp]
+\caption{\textbf{PEMS04 与 PEMS08 上的预测性能（测试集，三个种子）。}记号同表\ref{tab:main_speed}。}
+\label{tab:main_flow}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\sbox0{\input{tables/main_flow}}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi
+\end{table}
+
+\textbf{四类节点出现在同一窗口时，这一优势仍然保持。} 表\ref{tab:mixed}的每个测试窗口同时包含 Unseen、Steady、Join 与 Fault 四组目标节点，各约占全部节点的5\%（构造见附录A.3）。ALFNet 在四组平均上的三项指标在四个数据集上均为最低，MAE 比最强的代表方法低11.09\%–15.73\%；而代表方法中各组误差最低者并不相同，例如 METR-LA 上 Unseen 组为 MoGERNN，Steady 组为 STID，Join 与 Fault 组为 Merlin。同一组参数依据各节点的 OS 选择计算方式，在一次预测中同时处理了四类节点（挑战三）。
+
+\begin{table}[tbp]
+\caption{\textbf{四类节点同窗时的预测性能（测试集，种子32）。}左四列为各组目标的 MAE，右三列为四组的平均；记号同表\ref{tab:main_speed}。}
+\label{tab:mixed}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\sbox0{\input{tables/main_mixed}}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi
+\end{table}
+
+\subsection{接入与失效各阶段的预测性能（RQ1）}\label{sec:4_3}
+
+\textbf{ALFNet 在接入与失效的全部阶段都保持优势。} 图\ref{fig:condition}给出 Join 与 Fault 六个阶段上 ALFNet 相对最强比较方法的误差降幅。ALFNet 的 MAE 与 RMSE 在六个阶段、四个数据集上均为最低；MAE 的降幅在读数刚出现的 Cold 阶段为0.86\%–5.49\%，在四个数据集上都在读数全部中断的 Outage 阶段最大（12.27\%–17.86\%），即没有本地读数可用时 ALFNet 的优势最明显。各阶段最强的比较方法也不相同：以 METR-LA 的 MAE 为例，Cold 为 Merlin，Warm 与 Ready 为 MetaDG，Onset 与 Decay 为 STBP，Outage 为 STGCN。没有一个已有方法在六个阶段都最强，ALFNet 用同一组参数覆盖了接入与失效的全过程（挑战一）。
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_phase_gain_20261205.pdf}
+\caption{\textbf{接入与失效各阶段的误差降幅（测试集，三个种子的均值）。}格中为 ALFNet 相对该格最强比较方法的误差降低百分比，其下为该方法。}
+\label{fig:condition}
+\end{figure}
+
+\subsection{各组件的作用（RQ2）}\label{sec:4_4}
+
+表\ref{tab:ablation}的五个变体各去掉一个组件：w/o OS 让所有可学习的计算都不再接收观测角色、状态进度与掩码；w/o SAHC 去掉图循环补全、窗口内插值与参考中心化；w/o Spatial Context 只把 ALFTemporal 内部的跨节点交互改为逐节点处理；w/o ALFTemporal–FiLM 去掉整个时间条件分支；w/o Adaptive Routing 用与输入无关的全局权重代替由 OS 决定的路由。各变体与完整模型的超参数、种子（32）、节点划分与权重选择准则相同。
+
+\textbf{OS 表示与三个模块都降低了误差。} 完整模型的 LifeAvg MAE 与 MAPE 在四个数据集上均低于全部变体。去掉 OS 输入后 MAE 上升2.24\%–20.00\%，逐步的 OS 是区分接入与失效进程的依据（挑战一）。去掉 SAHC 后 MAE 在 METR-LA 与 PEMS08 上分别上升5.94\%与7.80\%；把 ALFTemporal 改为逐节点处理后 MAE 上升1.84\%–15.23\%，可见为本地读数不足的节点补全历史、并从其他节点提取时间模式都是必要的（挑战二）。以固定权重代替 OS 路由后 MAE 上升0.66\%–5.45\%，由 OS 选择图传播方式优于固定的组合（挑战三）；训练后的路由器为不同观测角色学到了不同的专家组合（附录图\ref{fig:app-router}）。
+
+\begin{table}[tbp]
+\caption{\textbf{组件消融（测试集 LifeAvg，种子32）。}MAPE 以百分比计；记号同表\ref{tab:main_speed}。}
+\label{tab:ablation}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\sbox0{\input{tables/ablation_lifeavg}}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi
+\end{table}
+
+\subsection{观测变化下的预测响应（RQ3）}\label{sec:4_5}
+
+为把 OS 的影响与交通状态的变化分开，本节固定预测目标、图结构与其他节点的输入，只改变一个节点或其邻居的可用读数，并同步更新观测角色与状态进度；模型参数固定（窗口构造见附录A.3）。图\ref{fig:trajectory}(a)改变焦点节点自身的读数，图\ref{fig:trajectory}(b)以 Unseen 节点为目标、改变它一跳邻居的读数；两行使用相同的接入与失效设置。Merlin 与 STID 不读取邻居的输入，(b)中的误差不随邻居变化；各代表方法与 ALFNet 的配对差值及其区间见附录图\ref{fig:app-traj-diff}。
+
+\textbf{本地读数增减时，ALFNet 的误差平稳变化。} 焦点节点的读数中断时，ALFNet 的 MAE 在四个数据集上均最低：删除最近3步或6步读数时比最强的代表方法低5.74\%–13.00\%，全部中断时低8.02\%–22.45\%。误差随删除步数平缓上升，而在 PEMS04 与 PEMS08 上，Merlin、STBP 与 STID 在读数全部中断时的 MAE 达到 ALFNet 的1.92–2.31倍。接入一侧，只保留最近3步读数时 ALFNet 的 MAE 比使用完整历史时最多高2.32\%，刚接入的少量读数即可被利用（挑战一）。
+
+\textbf{邻居失效时，Unseen 节点的预测受影响更小。} 邻居失效删除最近3步、6步或全部读数后，同样依靠邻居预测未观测位置的 MoGERNN，其 Unseen MAE 比邻居保持原有读数时上升6.0\%–47.2\%，ALFNet 只上升0.9\%–22.5\%，在四个数据集、三种删除程度上都更小；邻居只保留最近3步读数或失效删除最近3步、6步读数时，ALFNet 的 Unseen MAE 在四个数据集上均最低。这与 ALFNet 的图传播在每一步传递邻居的观测角色、状态进度与掩码的设计相符（挑战二）。
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_response_20261205.pdf}
+\caption{\textbf{观测变化下的预测误差（测试集，种子32）。}(a) 改变焦点节点自身的读数；(b) 改变 Unseen 节点一跳邻居的读数。J3、J6 只保留最近3、6步读数，F3、F6、F12 删除最近3、6、12步读数，Full 不作改变。}
+\label{fig:trajectory}
+\end{figure}
+
+\textbf{读数数量相同时，读数的位置同样决定误差。} 图\ref{fig:layout}在焦点节点历史读数波动较大的一半配对窗口上（只按输入划分），让焦点节点保留 $q=3$、6、9步读数，并改变它们在窗口中的位置：Recent 与 Early 保留最近或最早 $q$ 步，分别对应接入与失效；Middle gap 与 Dispersed 对应在线传感器间断丢失读数，观测角色保持 ON，只改变掩码（构造见附录A.3）。在三个读数数量下，五个模型在四个数据集上都是 Early 的误差高于 Recent，ALFNet 的 MAE 增加11.0\%–33.5\%，可见只统计读数的数量不足以描述预测所处的条件。Early 布局下 ALFNet 的 MAE 在三个读数数量、四个数据集上均最低，比最强的代表方法低5.35\%–12.40\%，逐步的观测角色与状态进度标明了读数出现在哪些步（挑战一）。读数间断丢失时，ALFNet 在 Middle gap 的全部设置以及 Dispersed 保留6步、9步读数时也都最低，比最强的代表方法低0.17\%–9.28\%；Dispersed 只保留3步读数时，Merlin 在 METR-LA、PEMS-BAY 与 PEMS08 上低于 ALFNet。
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_layout_20261206.pdf}
+\caption{\textbf{读数数量与位置不同时的预测误差（测试集，种子32）。}列为焦点节点可见读数的四种位置，横轴为可见读数的数量 $q$；误差棒为95\%自助区间。}
+\label{fig:layout}
+\end{figure}
+
+\subsection{保留节点比例}\label{sec:4_6}
+
+\textbf{ALFNet 的优势不依赖保留节点的比例。} 表\ref{tab:main_speed}、表\ref{tab:main_flow}的协议把约四分之一的节点留作保留节点（METR-LA 为207个中的50个）。图\ref{fig:ratio}在 METR-LA 上把保留节点改为30、70和90个（占14.5\%–43.5\%），各方法沿用协议比例下的配置，以种子32重新训练（构造见附录A.3）。在四个比例下，ALFNet 的 LifeAvg 三项指标都是五个方法中最低的，MAE 比最强的代表方法低8.25\%–15.63\%；保留节点增加到43.5\%、已知节点减少约四分之一时，仍低8.46\%。单因素超参数敏感性见附录B.3。
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_ratio_test.pdf}
+\caption{\textbf{不同保留节点比例下的预测误差（METR-LA 测试集，种子32）。}纵轴为保留节点比例，24.2\%为表\ref{tab:main_speed}的协议比例；灰线标出五个方法的范围。}
+\label{fig:ratio}
+\end{figure}
+
+\subsection{样本层面的预测行为（RQ4）}\label{sec:4_7}
+
+\textbf{ALFNet 的优势来自大多数窗口。} 图\ref{fig:cases}在完全中断干预下（删除焦点节点的全部12步读数）给出窗口误差的分布与预测示例。与同样面向没有本地读数位置的 MoGERNN 逐窗口比较，ALFNet 在四个数据集上59.6\%–69.5\%的窗口中误差更低，窗口 MAE 的中位数也都更低（如 METR-LA 为2.283对2.951）。在 PEMS04 与 PEMS08 上，ALFNet 的误差分布整体位于其他模型的左侧。示例窗口（选取规则见附录A.3）中，焦点节点的历史全部被删除，ALFNet 的预测最接近真值，与\ref{sec:4_4}节中 ALFTemporal 从其他节点提取时间模式的作用一致。
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_cases_4ds_test.pdf}
+\caption{\textbf{完全中断时的误差分布与预测示例（测试集，种子32）。}(a) 窗口 MAE 的经验累积分布，横轴为对数刻度；(b) 示例窗口，点线为被删除的历史，黑线为真值。}
+\label{fig:cases}
+\end{figure}

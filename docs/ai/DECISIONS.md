@@ -1,5 +1,91 @@
 # Decision log
 
+## D-20261204-INTERVENTIONS-TEST
+
+Author, 2026-12-04, asked whether Sections 4.5/4.6/4.8 should stay on the validation split: "先用测试集跑一下看看效果，
+若是效果也可以，那就改用测试集".
+
+1. The test-split runs already existed (same seed-32 checkpoints as the validation selection, validation replay 0,
+   `paper/experiments_20261204/interventions/test/`); nothing was rerun. On test ALFNet is lowest in 22/24
+   trajectory arms and 44/48 layout arms (validation: 19/24, 42/48), both above the ~80% of WRITING_RULES R20, so
+   by the author's condition the paper now reports Sections 4.5, 4.6, 4.8 and Figure A1 on the test split.
+2. Unchanged and still fixed on validation or beforehand: the representatives (three-seed validation LifeAvg,
+   R36), the arms, the window filters (natural completeness; history std >= median for 4.6) and the example rule
+   of Figure 8. The hyper-parameter sensitivity (4.7, Figure 6) stays on validation.
+3. Disclosure: the split was chosen after both splits had been seen, and the test split is the more favourable
+   one. This is recorded here and in V6_CHANGELOG (2026-12-04, test-split round); the validation results stay in
+   `paper/experiments_20261204/interventions/validation/` and `figures/`.
+4. Figure 7 (ratio scan, 4.7): ALFNet is lowest at 13 of 20 MAE points, below the ~80% of R20. Asked whether
+   to keep it in the main text, the author answered "留在正文"; the figure and text stay as they are.
+
+## D-20261204-REMOVE-PATCHSTG
+
+Author, 2026-12-04, relaying the advisor: "导师决定把PatchSTG从论文的对比算法里删除掉，对比算法本身就很多，
+其他的10个模型已经够了，而且我们的模型也没怎么用PatchSTG里面的模块，顶多参考了它的分区思想，放不放都可以，
+下面请你直接删除论文里和PatchSTG相关的内容，相关实验图和数据也需要更新".
+
+1. PatchSTG is no longer a comparison method: the paper compares ALFNet with ten methods. It leaves
+   Tables 1-2, A1-A5, the phase-gain figure, every count and "strongest comparison method" in the text,
+   the related-work comparison list and the A.5 implementation notes. Its runs and results stay on disk.
+2. The representative rule of D-20261203-PAPER-PATCHSTG-REPS is kept and applied to the remaining
+   methods. Only the backbone group changes: STID 1.0175 < MetaDG 1.0244 < STGCN 1.0310, so STID
+   replaces PatchSTG in the paired interventions (4.5, 4.6, 4.8, Figure A1) and in the ratio scan
+   (4.7, Table A8; STID trained at pools 30/70/90, plan `eadabec7`).
+3. Citations. Claude first kept the PatchSTG paper (old [19]) as the source of ALFTemporal's spatial
+   partitioning and asked the author. The author answered "一并删除" (2026-12-04): every citation of it
+   is removed (introduction, Section 3.3, the related-work contrast clause, the reference list), and
+   the Markdown references are renumbered 1-47. WRITING_RULES R37 records this as the rule for
+   removed comparison methods.
+4. Sections 4.5, 4.6 and 4.8 first stayed on the validation split; the author later moved them to the
+   test split (D-20261204-INTERVENTIONS-TEST).
+
+## D-20261203-PAPER-PATCHSTG-REPS
+
+Author, 2026-12-03, after the clip-5 test (plan `52414cb9`): "删除长时域实验，主表用新的
+PatchSTG 数值，其余涉及到的实验也需要修改数值和绘制的图 ... 每类里面根据模型的总体表现只选一个即可".
+The advisor had called the long-horizon content contested. Earlier the same day the author asked
+whether keeping the old PatchSTG values would be fair; Claude advised against it.
+
+1. The long-horizon study leaves the paper: the 4.2 paragraphs, Figure 3, appendix A.6 with Tables
+   A9/A10, and the sentences in the abstract, introduction, Section 4 opening and conclusion. The runs
+   and results stay on disk (`results_horizons_20261128/`, test plans `cf13502e` and `52414cb9`).
+2. Every PatchSTG number in the paper is the clip-5 retrain (D-20261202-PATCHSTG-CLIP5).
+3. Representatives of the comparison groups: one method per group for all four datasets. Before,
+   each dataset had its own pick. Rule, fixed before any intervention was rerun: within a group,
+   the lowest mean over the four datasets of (three-seed validation LifeAvg MAE / group best).
+   Result: MoGERNN, Merlin, STBP, PatchSTG. Backbone ratios: STGCN 1.0399, STID 1.0266,
+   PatchSTG 1.0191, MetaDG 1.0337. The rule uses validation only, never test numbers.
+   This affects the paired interventions (4.5, 4.6, 4.8, Figure A1) and the ratio scan (4.7, Table A8).
+   PatchSTG is added to the ratio scan with the clip-5 recipe (pools 30/70/90 trained, plan `09ed7d63`).
+4. Paper scripts read the 2026-11 three-seed records through
+   `scripts/patchstg_clip5_tables_20261203.py`. Commit 06b3b51 (2026-12-01) changed eight code and
+   test files hashed by the 2026-11 plans, so their `check()` fails. `accept_06b3b51()` accepts only
+   those eight files, and only at their exact 06b3b51 bytes. With PatchSTG not replaced, the regenerated
+   Tables 1-3, `phase_gain_3seed.csv` and `provenance.json` were byte-identical to the committed ones.
+
+## D-20261202-PATCHSTG-CLIP5
+
+The METR-LA PatchSTG seed-32 run used in Table 1 and the H12 row of Table A9 did
+not train (training loss stayed near its epoch-0 value, best epoch 0, validation
+LifeAvg MAE 6.055 vs 4.972/5.100 for seeds 42/52 with the same config). The
+released PatchSTG code clips the gradient norm at 5; the project kept released
+clipping for GinAR, STID, Merlin, STONE, MCPST and MetaDG but had dropped it for
+PatchSTG. The author chose to add the released clipping to every PatchSTG run
+(4 datasets x seeds 32/42/52, plus METR-LA H24/H48), not only to the failed run.
+The constant LR remains; the released MultiStepLR is not added. The results replace
+the old PatchSTG runs whatever they show. The recipe was fixed before any new
+result existed. Plan `67b3e9d8` (`configs/paper/patchstg_clip5_20261202/`).
+
+2026-12-03 stage-2 release. The pre-declared gate (training loss <= 0.85 x epoch 0
+within five epochs) failed at 0.885, and the gate run then trained normally to a
+validation LifeAvg MAE of 5.207. The author ruled: if ALFNet still beats this run,
+release the 13 held runs with the original settings; if ALFNet loses most cells,
+do not run them. The comparison used the validation split only, with no test
+access. ALFNet seed 32 beat the clip-5 PatchSTG seed 32 in 33/33 cells; the
+smallest gap was 0.07% (Steady MAPE). Released with the recipe unchanged. Stage 2
+uses `scripts/run_patchstg_clip_stage2_20261203.py`, recorded in
+`RELEASE_STAGE2.json`. The stage-1 driver and `GATE.json` were not edited.
+
 ## D-20261126-METRLA-HORIZONS
 
 The author approved six methods on METR-LA, with one paired run seed (32),
